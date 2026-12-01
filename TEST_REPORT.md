@@ -134,3 +134,11 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS:** Temporary tests ran in a single SQL transaction and were rolled back, including the temporary student role assignment.
 - **Scope:** Database-level simulation using PostgreSQL `authenticated` role; **not** a real Supabase Auth browser login, timed auto-submit or network recovery test.
 - **Browser blocker:** This environment has Chromium/Playwright installed but the live GitHub Pages hostname failed DNS resolution. Direct page fetch could not succeed, so **no new live mobile or browser tests** were claimed.
+
+## 2026-12-01 — Fresh regression: incomplete subjective grading publication
+- **FAIL FOUND and fixed:** A direct admin database UPDATE could publish a result with one of two subjective questions ungraded. The frontend contained a completeness check, but the database trigger did not enforce it. Reproduced in an isolated SQL transaction and rolled back.
+- **Fix applied:** Supabase migration `block_publishing_incompletely_graded_exams` adds server-side subjective-grade completeness validation to `private.protect_exam_grade()` before changing `published` from false to true.
+- **PASS after fix:** Publishing with only one of two subjective questions graded was rejected; rejected change did not persist.
+- **PASS after fix:** After both subjective questions received grades (2 and 3.5 marks) and a 2-mark correct MCQ, publication succeeded with total 7.5 marks.
+- **Data preservation:** Test exam, questions, keys, grades, submission and publication were rolled back; original Demo Test 01 unchanged.
+- **Live browser still BLOCKED:** Direct HTTP attempt to GitHub Pages failed DNS resolution in this environment. No new real browser navigation/mobile tests can be claimed here.
