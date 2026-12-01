@@ -66,3 +66,8 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - These are browser UI integration tests, NOT real Supabase Auth/Storage/database E2E; no real records touched.
 - GitHub Actions concurrency cancellation, Playwright browser caching and syntax-first checks added; authenticated screenshots disabled. See `qa/README.md`.
 - Still requires dedicated approved QA student/admin accounts and GitHub Actions secrets to run true authenticated navigation and file/marking E2E. Free-plan leaked-password protection warning remains open and plan-gated.
+
+## 2026-12-01 — Real anonymous backend security smoke passed
+- GitHub-hosted Chromium run 46682257389 SUCCESS. Added `qa/real-anon-security.mjs` performing 8 read-only live API access checks: anonymous keys, submissions, grades, questions, performance and released-key RPC access returned permission denied (42501); both private storage bucket listing requests returned zero objects (non-conclusive without private test fixtures).
+- This removes the prior live-browser network blocker for **public and unauthenticated tests** and provides repeatable live anon security checks. Existing real-auth browser E2E remains blocked by missing dedicated QA credentials.
+- Supabase organization Free tier: leaked-password protection warning still requires plan feature; client-side 12-char registration check is supplementary, not a server-side enforcement substitute.
