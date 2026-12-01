@@ -28,3 +28,8 @@ Baseline verified commit b6176f9: progress dashboard and profile sign-out. Earli
 
 ## Security advisor follow-up
 Supabase currently reports two warning categories: (1) three authenticated-callable SECURITY DEFINER RPCs: `generate_exam_questions_atomic`, `my_chapter_performance`, `my_released_answer_keys`. These are intentional APIs with explicit server-side identity, admin, ownership, approval, and/or publication checks; SQL rollback tests passed unauthorized access checks, but they should still undergo a full security review before production scale. (2) Auth leaked-password protection is disabled; enable in the Supabase project Auth security settings when available. No claim that these warnings are cleared.
+
+## 2026-12-01 — Verification-driven server-side bug fix
+- Confirmed and fixed a grading/publication server gap: administrators could publish a result before all subjective questions were graded by bypassing frontend validations. Migration `block_publishing_incompletely_graded_exams` now rejects incomplete marking on the database side.
+- Re-tested both rejected partial publication and successful fully graded publication (7.5 marks, all simulated records rolled back).
+- Remaining browser QA and Supabase Auth leaked-password protection setting are not yet complete.
