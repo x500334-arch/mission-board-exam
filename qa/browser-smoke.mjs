@@ -71,7 +71,7 @@ async function readonlyRole(role, email, password, expected) {
       await page.locator('#nav button').first().waitFor({ timeout: 25000 });
       assert(await page.locator('#nav button').count() === expected.length, 'unexpected nav count');
       for (const section of expected) {
-        const button = page.locator('#nav button').filter({ hasText: new RegExp('^' + section.replace(/[.*+?^\u0024{}()|[\]\\]/g,'\\\u0024&')) }).first();
+        const button = page.locator('#nav button').filter({ hasText: section }).first();
         assert(await button.count() > 0, 'missing nav ' + section);
         await button.click();
         const content = page.locator('#content');
