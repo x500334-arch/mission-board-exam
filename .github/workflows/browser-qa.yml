@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: browser-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser-qa:
     name: Live Pages smoke (desktop, mobile, optional authenticated)
@@ -18,16 +22,21 @@ jobs:
       QA_SITE_URL: https://x500334-arch.github.io/mission-board-exam/
     steps:
       - uses: actions/checkout@v4
-      - name: Install Playwright
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
       - name: Verify JS syntax
         run: |
           node --check app.js
           node --check qa/browser-smoke.mjs
           node --check qa/mock-dashboard.mjs
           node --check qa/mock-interactions.mjs
+      - name: Cache Chromium browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-playwright-linux-v1
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Browser tests against deployed GitHub Pages
         env:
           QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
