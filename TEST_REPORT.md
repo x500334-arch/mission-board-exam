@@ -46,3 +46,12 @@ The development chat ran actual SQL verification inside explicit transactions fo
 Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissions, 0 question grades, 0 answer-sheet uploads; existing records unchanged.
 
 **Not tested:** actual authenticated student role/RLS, real PDF/photo upload and signed URL retrieval, admin/student E2E browser workflows, mobile layout, exam deadline handling on unstable connections. Security advisor still reports leaked-password protection disabled; this is a project Auth setting, not a code failure.
+
+## 2026-12-01 — Authorization regression tests (read/write impersonation in rollback transaction)
+- PASS: simulated authenticated identity without profile/approval was not admin or approved.
+- PASS: this identity saw zero answer keys, exam submissions or subjective grades via RLS.
+- PASS: this identity's attempt to insert a fake published exam submission was rejected.
+- PASS: anonymous role denied SELECT privilege on exam answer keys and exam submissions; direct attempt produced permission denied, then a handled permission test passed.
+- Existing database records unchanged: all tests used explicit rollback or denied operations.
+- Scope: direct database authorization tests. Does **not** replace an actual approved student sign-in, real object upload, signed URL and admin grading browser test.
+- Public live URL fetch from this chat could not be confirmed (fetch cache miss); prior Cloud Browser admin smoke tests remain valid only for the version tested then.
