@@ -86,3 +86,17 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS (responsive CSS presence only):** `style.css` contains a mobile breakpoint at 600px, and a two-column navigation grid breakpoint at 480px. Actual mobile rendering remains **NOT TESTED**.
 - **BLOCKED (independent live page fetch):** Public site fetch failed due to external cache/network resolution, so no new live browser test was performed in this verification.
 - **Outstanding:** Approved student browser test, actual uploads and signed URLs, exam submission, admin marking, publication visibility, mobile rendering and Auth leaked-password protection setting. Earlier Cloud Browser admin navigation results are only externally reported in this file.
+
+## 2026-12-01 — Approved student role and publication lifecycle regression (database)
+**New test:** Unlike the previous unapproved-identity tests, this rollback-safe test temporarily changed the existing approved admin profile's role to `student` *inside a transaction only*, switched the PostgreSQL role to `authenticated`, and checked real student RLS/authorization paths. It used a newly created temporary exam, question, answer key and submission; every record and the temporary role change were rolled back.
+
+- **PASS:** A simulated approved student did not retain administrator permissions.
+- **PASS:** Unpublished own exam submission was invisible to the student.
+- **PASS:** Direct access to unreleased exam answer keys yielded no rows.
+- **PASS:** Once the admin published the test result, the approved student could read their own 2-mark score.
+- **PASS:** Released-key RPC showed no key before admin release.
+- **PASS:** After exam closing and admin key release, the student could retrieve the authorized answer key.
+- **PASS:** Student's published chapter performance showed 100% for the isolated perfect-score test.
+- **PASS:** Transaction rollback preserved existing admin role, Demo Test 01 and other database records.
+- **NOT TESTED:** End-to-end browser sign-in using a separate student account; real file upload, signed link, mobile viewport, or network failure during timed submission.
+- **Limitation:** This directly tests Postgres roles/RLS and RPC behavior, not the entire Supabase Auth login or browser UI.
