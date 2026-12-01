@@ -16,10 +16,6 @@ jobs:
     timeout-minutes: 20
     env:
       QA_SITE_URL: https://x500334-arch.github.io/mission-board-exam/
-      QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
-      QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
-      QA_STUDENT_EMAIL: ${{ secrets.QA_STUDENT_EMAIL }}
-      QA_STUDENT_PASSWORD: ${{ secrets.QA_STUDENT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Playwright
@@ -32,6 +28,11 @@ jobs:
           node --check qa/browser-smoke.mjs
           node --check qa/mock-dashboard.mjs
       - name: Browser tests against deployed GitHub Pages
+        env:
+          QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
+          QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
+          QA_STUDENT_EMAIL: ${{ secrets.QA_STUDENT_EMAIL }}
+          QA_STUDENT_PASSWORD: ${{ secrets.QA_STUDENT_PASSWORD }}
         run: |
           node qa/browser-smoke.mjs
           node qa/mock-dashboard.mjs
