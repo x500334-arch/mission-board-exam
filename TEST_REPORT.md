@@ -174,3 +174,9 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS:** Database records preserved; counts after rollback: 1 exam, 4 questions, 4 keys, 0 submissions, 0 grades, 1 approved admin, 0 uploaded files.
 - **NOT RESOLVED:** The only current Supabase security advisor warning is Auth leaked-password protection disabled. Available connector actions cannot update that Auth configuration.
 - **NOT TESTED:** Actual student browser login, mobile UI, physical PDF/image upload and signed URL access. GitHub Pages public fetch returned a cache miss from this environment.
+
+## 2026-12-01 — Remaining Auth security warning investigation
+- **Verified official docs:** Supabase Leaked Password Protection is available only on **Pro and above**; account plan/tier was not confirmed. No connected tool supports toggling the project Auth password protection configuration. The advisor warning remains **OPEN**, not fixed.
+- **PASS (code tests):** New registration checks for at least 12 characters, without changing the existing 6-character login field validation. Actual `registrationPasswordError` function tested: 6 and 11 characters rejected, 12 and 18 accepted; latest JavaScript compiled successfully. GitHub commit `4ef40b2bdad8c329db18ba90bc5592f9b0e4a6cc`.
+- **Limitation:** The new 12-character check is client-side and not a replacement for server-enforced minimum length or breached-password screening. Real signup and Supabase Auth password policy remain unverified.
+- **Browser blocker reconfirmed:** HTTPS DNS resolution failed for GitHub Pages and raw.githubusercontent.com from the container; web open of GitHub Pages returned cache miss. Live browser E2E/mobile remain NOT TESTED in this environment.
