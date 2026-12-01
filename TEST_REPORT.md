@@ -164,3 +164,13 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **Data preservation:** All test records were rolled back; post-test counts: one existing exam, four questions, zero submissions, zero subjective grades, one approved admin, zero uploaded files.
 - **Browser blocker:** Live GitHub Pages access failed DNS resolution from the testing runtime. These are database tests, not live E2E tests. Mobile viewport, actual student login and files remain NOT TESTED.
 - **Supabase security advisor outstanding:** 3 deliberately exposed authenticated security-definer RPCs require further security review, and leaked-password protection remains disabled. Do not mark project production-ready.
+
+## 2026-12-01 — Verified remediation of SECURITY DEFINER advisory (new)
+- **PASS:** Re-ran the atomic generator using `SECURITY INVOKER` in a real PostgreSQL authenticated admin context; it generated two MCQs and two matching protected answer keys in a rollback-only transaction.
+- **PASS:** Switched student result and released-key RPCs to `SECURITY INVOKER` with a narrow policy permitting review of the student's own published exam questions only after the exam closed. Authenticated approved student retrieved one authorized released key and a 100% published test score.
+- **PASS:** Unpublished results and associated closed-exam questions stayed hidden from student.
+- **PASS:** A non-admin student could not call the privileged question generator successfully.
+- **PASS:** Supabase advisor now reports **zero authenticated-callable SECURITY DEFINER warnings**; all three public app RPCs have `prosecdef=false`. Anonymous EXECUTE remains denied.
+- **PASS:** Database records preserved; counts after rollback: 1 exam, 4 questions, 4 keys, 0 submissions, 0 grades, 1 approved admin, 0 uploaded files.
+- **NOT RESOLVED:** The only current Supabase security advisor warning is Auth leaked-password protection disabled. Available connector actions cannot update that Auth configuration.
+- **NOT TESTED:** Actual student browser login, mobile UI, physical PDF/image upload and signed URL access. GitHub Pages public fetch returned a cache miss from this environment.
