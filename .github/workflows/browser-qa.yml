@@ -27,6 +27,7 @@ jobs:
           node --check app.js
           node --check qa/browser-smoke.mjs
           node --check qa/mock-dashboard.mjs
+          node --check qa/mock-interactions.mjs
       - name: Browser tests against deployed GitHub Pages
         env:
           QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
@@ -36,6 +37,7 @@ jobs:
         run: |
           node qa/browser-smoke.mjs
           node qa/mock-dashboard.mjs
+          node qa/mock-interactions.mjs
       - name: Save browser screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
