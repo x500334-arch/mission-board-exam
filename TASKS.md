@@ -1,0 +1,2 @@
+# Pending tasks
+Read latest HEAD before changes. Preserve existing records and schedules. Execute in order: secure server-side MCQ grading; subjective marking and controlled answer-key release; private PDF/photo uploads; atomic question generation; 75-day planner and weak chapter analysis; security and browser tests. No AI features or paid services. Use isolated test records. Update STATUS.md and TEST_REPORT.md with evidence after each phase. Never publish credentials or student data. Avoid concurrent edits; re-fetch before commits.
