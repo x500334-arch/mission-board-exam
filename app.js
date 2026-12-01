@@ -53,8 +53,32 @@ async function examPage(r,el,admin){const qs=check(await db.from('exam_questions
  const f=el.querySelector('#attempt');if(f&&qs.length){const clock=document.createElement('p');clock.setAttribute('role','status');f.before(clock);let busy=false,automatic=false,uploadPromise=Promise.resolve(),filePath=null;const deadline=Date.parse(r.ends);const fileInput=f.querySelector('#answer-sheet');fileInput.onchange=()=>{const file=fileInput.files?.[0];if(!file)return;if(file.size>10485760||!['application/pdf','image/jpeg','image/png'].includes(file.type)){msg('Answer sheet must be PDF, JPG or PNG under 10 MB');fileInput.value='';return}const path=r.id+'/'+profile.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,70);f.querySelector('#file-status').textContent='Uploading answer sheet...';uploadPromise=(async()=>{check(await db.storage.from('exam-answer-sheets').upload(path,file,{upsert:false,contentType:file.type}));filePath=path;f.querySelector('#file-status').textContent='Answer sheet uploaded privately.'})().catch(err=>{filePath=null;f.querySelector('#file-status').textContent='Upload failed: '+err.message;throw err})};const submit=async()=>{if(busy||!f.isConnected)return;busy=true;const button=f.querySelector('button');button.disabled=true;try{await uploadPromise;const answers=Object.fromEntries(new FormData(f));if(filePath)answers._file=filePath;check(await db.from('exam_submissions').insert({exam_id:r.id,student_id:profile.id,answers}));clearInterval(timer);el.innerHTML='<section><h2>Submitted</h2><p>Result will appear after admin approval.</p></section>'}catch(err){if(err.code==='23505'){clearInterval(timer);el.innerHTML='<section><h2>Already submitted</h2><p>Only one submission is allowed.</p></section>';return}msg(err.message);busy=false;button.disabled=Date.now()>=deadline}};f.onsubmit=e=>{e.preventDefault();submit()};const tick=()=>{if(!f.isConnected){clearInterval(timer);return}const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));clock.textContent='Time remaining: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=5&&!automatic&&left>0){automatic=true;submit()}if(left===0){clearInterval(timer);f.querySelector('button').disabled=true;clock.textContent='Test closed. If submission failed, contact your admin.'}};const timer=setInterval(tick,250);tick()}}
 boot().catch(err=>{login();msg(err.message)});
 
+function renderStudyPlanner(resources,performance){
+ const math=[ 'Real Numbers','Polynomials','Pair of Linear Equations','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Applications of Trigonometry','Circles','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'];
+ const science=['Chemical Reactions and Equations','Acids, Bases and Salts','Metals and Non-metals','Carbon and its Compounds','Life Processes','Control and Coordination','How do Organisms Reproduce?','Heredity','Light – Reflection and Refraction','Human Eye and the Colourful World','Electricity','Magnetic Effects of Electric Current','Our Environment'];
+ const findSubject=(pattern,index)=>subjects.find(x=>pattern.test(x.name))||subjects[index];
+ const m=findSubject(/math|गणित/i,0),sc=findSubject(/science|विज्ञान/i,1);
+ const chapters=(subject,fallback)=>{const arr=[...new Set(resources.filter(r=>r.subject_id===subject?.id&&r.chapter).map(r=>r.chapter.trim()).filter(Boolean))];return arr.length?arr:fallback};
+ const maths=chapters(m,math),sci=chapters(sc,science);
+ const weak=new Map(performance.map(p=>[String(p.subject_id)+'|'+p.chapter,Number(p.avg_percent)]));
+ const priority=(subject,all)=>{const bad=all.filter(c=>weak.get(String(subject?.id)+'|'+c)<60);return bad.length?bad:all};
+ const weakM=priority(m,maths),weakS=priority(sc,sci);
+ const base=Date.parse('2026-12-01T12:00:00+05:30');
+ const rows=Array.from({length:75},(_,i)=>{
+ const phase=i<45?'Learn / पाठ पढ़ें':i<60?'Revise / दोहराएँ':'Practice test / अभ्यास पेपर';
+ const listM=i<45?maths:weakM,listS=i<45?sci:weakS,offset=i<45?Math.floor(i/3):i-45;
+ const ml=listM[offset%listM.length],sl=listS[offset%listS.length];
+ const date=new Date(base+i*86400000).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
+ return '<tr><td>'+Number(i+1)+' · '+esc(date)+'</td><td>'+esc(phase)+'</td><td>'+esc(ml)+'</td><td>'+esc(sl)+'</td></tr>';
+ });
+ return '<details><summary><strong>75-day board study plan / 75 दिन की योजना</strong></summary>'+
+ '<p>1 Dec 2026 – 13 Feb 2027 · 2 hours/day: 60 min Maths + 60 min Science. Days 1–45: chapters, 46–60: revision, 61–75: practice tests. Targets use published resource chapters when available; fallback chapter names should be checked against your board syllabus.</p>'+
+ '<div style="overflow-x:auto"><table><thead><tr><th>Day</th><th>Phase</th><th>Maths (60m)</th><th>Science (60m)</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
+}
+
 async function progress(el){
  const [resources,completed,homework,results]=await Promise.all(['resources','completions','homework_submissions','exam_submissions'].map(async t=>check(await db.from(t).select('*'))));
+ const performance=check(await db.rpc('my_chapter_performance'));
  const done=new Set(completed.map(x=>x.resource_id));
  const submitted=new Set(homework.map(x=>x.resource_id));
  const groups=new Map();
@@ -63,5 +87,10 @@ async function progress(el){
  const study=resources.filter(r=>['Lecture','Notes','Question Bank','Board Paper','Homework'].includes(r.kind));
  const pct=rs=>rs.length?Math.round(100*rs.filter(isDone).length/rs.length):0;
  el.innerHTML='<h2>Study progress / अध्ययन प्रगति</h2><div class="grid">'+subjects.map(s=>'<article><h3>'+esc(s.name)+'</h3><p>'+pct(study.filter(r=>r.subject_id===s.id))+'% completed</p></article>').join('')+'</div><section><h3>Chapter progress</h3>'+[...groups.values()].map(g=>{const rs=g.rows.filter(r=>study.includes(r));return rs.length?'<p>'+esc(subjects.find(s=>s.id===g.subject)?.name)+' · '+esc(g.chapter)+': '+pct(rs)+'% — '+rs.filter(isDone).length+'/'+rs.length+'</p>':''}).join('')+'<h3>Homework</h3><p>Submitted: '+homework.length+' · Checked: '+homework.filter(x=>x.marks!==null).length+'</p><h3>Published test results</h3><p>'+results.filter(x=>x.published).length+' tests</p><h3>Daily study targets</h3>'+study.filter(r=>!isDone(r)).slice(0,3).map(r=>'<p>'+esc(r.title)+' — '+esc(r.chapter)+'</p>').join('')+'<h3>Mark study resources complete</h3>'+study.filter(r=>r.kind!=='Homework').map(r=>'<p>'+esc(r.title)+' <button data-progress="'+r.id+'" '+(done.has(r.id)?'disabled':'')+'>'+(done.has(r.id)?'Completed':'Mark complete')+'</button></p>').join('')+'</section>';
+ const perf=document.createElement('section');
+ perf.innerHTML='<h3>Chapter performance / कमजोर अध्याय</h3>'+(performance.length?performance.map(p=>'<p>'+esc(subjects.find(x=>x.id===p.subject_id)?.name)+' · '+esc(p.chapter)+': '+esc(p.avg_percent)+'% average over '+esc(p.tests)+' test(s) — '+(Number(p.avg_percent)<60?'Needs revision / दोहराएँ':Number(p.avg_percent)<80?'Keep practicing / अभ्यास करें':'Good progress / अच्छा')+'</p>').join(''):'<p>Published test results available hone par weak chapters yahan show honge.</p>');
+ el.append(perf);
+ const plan=document.createElement('section');plan.innerHTML=renderStudyPlanner(resources,performance);el.append(plan);
+ 
  el.querySelectorAll('[data-progress]').forEach(b=>b.onclick=run(async()=>{check(await db.from('completions').insert({resource_id:Number(b.dataset.progress)}));await progress(el)}));
 }
