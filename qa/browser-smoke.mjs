@@ -82,7 +82,7 @@ async function readonlyRole(role, email, password, expected) {
         const error = await page.locator('#msg').textContent();
         assert(!error?.trim(), 'section error ' + section + ': ' + error);
       }
-      await page.screenshot({ path: 'qa-artifacts/' + role + '-nav.png', fullPage: true });
+      // Do not persist authenticated dashboard screenshots: they may contain private student data.
     } finally { await context.close(); }
   });
 }
