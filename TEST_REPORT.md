@@ -121,3 +121,16 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 | Future exam file upload path | PASS | Attempt rejected |
 
 **Scope qualification:** Storage-object metadata inserts test PostgreSQL storage RLS, **not** actual browser file bytes, storage upload API, MIME enforcement or signed URL delivery. Browser access was unavailable in this environment: public site DNS/cached fetch could not be resolved, so no new live browser test was performed. Real student-browser E2E, private signed links and responsive mobile rendering remain unverified.
+
+## 2026-12-01 — Fresh timed-exam submission regression (PostgreSQL authenticated student role)
+
+- **PASS:** Approved student could submit once to an approved, currently-open isolated exam.
+- **PASS:** The private grading trigger calculated 2 points for the correct MCQ.
+- **PASS:** Forged client score (999), MCQ score (999), published=true and injected feedback were overwritten by the server.
+- **PASS:** Duplicate submission to the same exam was rejected.
+- **PASS:** Submission to a future exam was rejected.
+- **PASS:** Submission to an already closed exam was rejected.
+- **PASS:** Submission to an unapproved/draft exam was rejected.
+- **PASS:** Temporary tests ran in a single SQL transaction and were rolled back, including the temporary student role assignment.
+- **Scope:** Database-level simulation using PostgreSQL `authenticated` role; **not** a real Supabase Auth browser login, timed auto-submit or network recovery test.
+- **Browser blocker:** This environment has Chromium/Playwright installed but the live GitHub Pages hostname failed DNS resolution. Direct page fetch could not succeed, so **no new live mobile or browser tests** were claimed.
