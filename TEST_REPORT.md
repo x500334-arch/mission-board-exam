@@ -15,3 +15,11 @@ Scope: live GitHub Pages, existing authenticated admin session; read-only applic
 | Mobile layout and full mutating admin workflows | NOT TESTED | No viewport test or record creation performed |
 
 Observation: rapid clicks initially displayed the previous page while asynchronous data loaded. Re-test: click each navigation button and wait for its matching heading; all 14 headings rendered. This is not a confirmed functional failure. No reproducible blocking application bug established in this smoke run.
+
+## 2026-12-01 — Implementation verification (not browser E2E)
+- PASS: `app.js` JavaScript parses after implementation; GitHub commit `27ddd00ccbb6d1d5ad0456b9d33dafdece856062` confirmed by re-fetch.
+- PASS: `exam_question_grades` admin and student-published-result RLS policies exist.
+- PASS: `exam-answer-sheets` bucket is private with 10 MiB size limit and allowed MIME PDF/JPEG/PNG; upload and private-read policies exist.
+- PASS: no pre-existing submissions, grades or uploads modified (all counts 0).
+- NOT TESTED: actual student answer sheet upload; admin signed URL opening; grading scores update; result publication; mobile layout.
+- For Cloud Browser agent: use isolated approved student and a newly created isolated open exam. Check upload validation, full grading and hidden unpublished results. Do not alter Demo Test 01 or disclose student data.
