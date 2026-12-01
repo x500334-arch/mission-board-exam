@@ -35,3 +35,11 @@ The organization was verified as **Free**. Supabase's `Leaked Password Protectio
 - Database RLS and grading rollback tests: [TEST_REPORT.md](../TEST_REPORT.md).
 
 **Production-ready declaration is blocked only where real authenticated browser workflows and plan-dependent Auth policy remain unverified. Do not mark skipped checks as passed.**
+
+## Mock browser interaction suite
+
+`qa/mock-interactions.mjs` runs a Chromium test against the real deployed frontend while replacing Supabase Auth, database and Storage requests with in-browser fixtures. Its four scenarios are student MCQ + subjective exam submission, student PDF homework attachment flow, admin question grading plus result publication, and admin private homework signed-URL request plus marking.
+
+These tests **do not** create actual Supabase users, upload files to Supabase Storage, test Supabase Auth/RLS end-to-end, or publish real student results. Their value is verifying the UI event handling and request shapes without mutating real student records. GitHub Actions live run [46681301776](https://github.com/x500334-arch/mission-board-exam/actions/runs/46681301776) passed all four scenarios plus four public viewport checks, mock admin 14/14 and student 12/12 navigation. Test artifacts contain public and fake-data images only.
+
+Browser QA workflow performs fast `node --check` syntax validation before browser install, caches downloaded browser binaries, and cancels superseded runs for the same branch.
