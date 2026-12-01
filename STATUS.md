@@ -53,3 +53,10 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - GitHub app.js commit `4ef40b2bdad8c329db18ba90bc5592f9b0e4a6cc` adds a 12-character minimum **for new registration only** with an on-screen explanation; existing users' login length requirements remain unchanged.
 - JavaScript syntax check passed; tests for 6/11-character rejection and 12/18-character acceptance passed. Frontend validation is supplementary and **not server-side leaked-password detection**. For robust enforcement, configure server-side minimum password length in Supabase Auth settings (available separately from leaked-password screening).
 - Browser E2E remains blocked in this runtime: direct HTTPS fetch of both GitHub Pages and raw.githubusercontent.com failed DNS resolution. This is a testing-environment network issue, not evidence of website downtime. Continue live browser testing in Work mode with browser access.
+
+## 2026-12-01 — Actual live browser tests operational (GitHub Actions)
+- Built reproducible Playwright CI browser suite (`qa/browser-smoke.mjs`, `qa/mock-dashboard.mjs`) and workflow. Live GitHub Pages HTTP 200. 360/390 mobile, 768 tablet, 1365 desktop public login layout and no overflow: PASS. Theme persistence: PASS. Client-side weak registration password rejection: PASS. Run 46679270318.
+- Mock-role real-UI mobile tests: 14/14 admin and 12/12 student nav sections: PASS, run 46679550784. These are **mock Supabase identities and datasets**, not real login E2E.
+- Applied privacy hardening: authenticated screenshots disabled; GitHub Actions secrets scoped only to test step. CI automatically checks pushes and scheduled/dispatch runs.
+- Supabase organization verified **Free** plan; Leaked Password Protection is plan-gated (requires Pro+) and is the sole remaining Security Advisor warning. Don't upgrade project without explicit user permission.
+- **Pending external prerequisites:** GitHub Actions secrets for dedicated QA admin/student accounts, and isolated real user-file upload/marking E2E; no test account credentials were provided. Account-level password protection cannot be changed via available tools. See `qa/README.md`.
