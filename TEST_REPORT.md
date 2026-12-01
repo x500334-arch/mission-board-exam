@@ -180,3 +180,19 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS (code tests):** New registration checks for at least 12 characters, without changing the existing 6-character login field validation. Actual `registrationPasswordError` function tested: 6 and 11 characters rejected, 12 and 18 accepted; latest JavaScript compiled successfully. GitHub commit `4ef40b2bdad8c329db18ba90bc5592f9b0e4a6cc`.
 - **Limitation:** The new 12-character check is client-side and not a replacement for server-enforced minimum length or breached-password screening. Real signup and Supabase Auth password policy remain unverified.
 - **Browser blocker reconfirmed:** HTTPS DNS resolution failed for GitHub Pages and raw.githubusercontent.com from the container; web open of GitHub Pages returned cache miss. Live browser E2E/mobile remain NOT TESTED in this environment.
+
+## 2026-12-01 — Actual GitHub-hosted Chromium QA succeeded, pending scope clarified
+
+**New QA implementation:** Added `qa/browser-smoke.mjs`, `qa/mock-dashboard.mjs`, `.github/workflows/browser-qa.yml` and `qa/README.md`. GitHub-hosted Chromium successfully fetched the **real live GitHub Pages URL** (HTTP 200) even though the local container DNS could not resolve the hostname.
+
+**Verified live public browser PASS:** GitHub Actions run [46679270318](https://github.com/x500334-arch/mission-board-exam/actions/runs/46679270318) showed 360px mobile, 390px mobile, 768px tablet, and 1365px desktop login screens with no horizontal overflow; dark mode + reload persistence passed; 11-character new-registration password rejected by the live client UI. Playwright screenshots were uploaded as an artifact. Public login-only viewport coverage is now **PASS**, not blocked.
+
+**Verified mock-role UI PASS:** GitHub Actions run [46679550784](https://github.com/x500334-arch/mission-board-exam/actions/runs/46679550784) also passed mock-authenticated admin navigation **14/14** and mock-authenticated student navigation **12/12** on 390px mobile with correct headings, no errors, and no overflow. Mock data is injected in the real served page. This is NOT actual Supabase Auth or database access.
+
+**Security hardening of browser tests:** Restricted QA secrets to browser-test step rather than npm installation, and removed screenshots of authenticated dashboards so student PII is never stored in public CI artifacts. Captured screenshots are limited to public pages and fake-data mock UI. Workflow runs automatically on pushes and supports manually triggered tests; admin/student *real-auth read-only navigation* runs only when corresponding GitHub Actions secrets have been configured.
+
+**Still NOT TESTED:** Authenticated student/admin browser navigation with live identities (CI logs show both skipped: missing `QA_ADMIN_EMAIL/PASSWORD` and `QA_STUDENT_EMAIL/PASSWORD` secrets); real email verification, PDF/photo uploads through Storage API, signed URL download, exam answer submit, admin grading, result publication via browser and unreliable-network exam deadline.
+
+**Remaining Auth warning:** Supabase organization `mission-board-exam` was verified as `tier_free`. `Leaked Password Protection` is not available on the Free plan and remains the **only Security Advisor warning**. No billing upgrade or authentication-provider settings were changed. Client-side 12-character registration policy is not server-side protection.
+
+**Data preservation:** Counts verified: 1 exam, 4 questions, 0 submissions, 0 uploaded files, 1 approved admin. No QA records persisted. Setup details: [qa/README.md](qa/README.md).
