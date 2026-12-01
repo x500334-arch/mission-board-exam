@@ -60,3 +60,9 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - Applied privacy hardening: authenticated screenshots disabled; GitHub Actions secrets scoped only to test step. CI automatically checks pushes and scheduled/dispatch runs.
 - Supabase organization verified **Free** plan; Leaked Password Protection is plan-gated (requires Pro+) and is the sole remaining Security Advisor warning. Don't upgrade project without explicit user permission.
 - **Pending external prerequisites:** GitHub Actions secrets for dedicated QA admin/student accounts, and isolated real user-file upload/marking E2E; no test account credentials were provided. Account-level password protection cannot be changed via available tools. See `qa/README.md`.
+
+## 2026-12-01 — Automated mock exam/homework E2E on live site added
+- GitHub Actions Playwright run 46681301776 **PASS**. New `qa/mock-interactions.mjs` exercises real deployed frontend with isolated fake Supabase APIs for student exam submission, PDF homework file path/upload, admin per-question grading/result publication and admin private signed-URL/feedback flow. Also repeated 4 public viewport, theme, validation and mock-role admin 14/14/student 12/12 navigation tests.
+- These are browser UI integration tests, NOT real Supabase Auth/Storage/database E2E; no real records touched.
+- GitHub Actions concurrency cancellation, Playwright browser caching and syntax-first checks added; authenticated screenshots disabled. See `qa/README.md`.
+- Still requires dedicated approved QA student/admin accounts and GitHub Actions secrets to run true authenticated navigation and file/marking E2E. Free-plan leaked-password protection warning remains open and plan-gated.
