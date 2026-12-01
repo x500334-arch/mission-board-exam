@@ -28,6 +28,7 @@ jobs:
           node --check qa/browser-smoke.mjs
           node --check qa/mock-dashboard.mjs
           node --check qa/mock-interactions.mjs
+          node --check qa/real-anon-security.mjs
       - name: Cache Chromium browser
         uses: actions/cache@v4
         with:
@@ -47,6 +48,7 @@ jobs:
           node qa/browser-smoke.mjs
           node qa/mock-dashboard.mjs
           node qa/mock-interactions.mjs
+          node qa/real-anon-security.mjs
       - name: Save browser screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
