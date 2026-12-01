@@ -100,3 +100,24 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS:** Transaction rollback preserved existing admin role, Demo Test 01 and other database records.
 - **NOT TESTED:** End-to-end browser sign-in using a separate student account; real file upload, signed link, mobile viewport, or network failure during timed submission.
 - **Limitation:** This directly tests Postgres roles/RLS and RPC behavior, not the entire Supabase Auth login or browser UI.
+
+## 2026-12-01 — Fresh approved-student homework and storage RLS tests
+
+**Method:** SQL tests using a temporary published/draft homework resource, temporary open/future exam, and the approved account temporarily switched to a real PostgreSQL `authenticated` student context. All operations ran inside explicit `BEGIN … ROLLBACK`; no persistent changes to accounts, exams, homework, student data or storage objects.
+
+| Test | Result | Verified outcome |
+|---|---|---|
+| Published homework visibility | PASS | Approved student could SELECT published homework |
+| Draft homework secrecy | PASS | Student could not SELECT unpublished homework |
+| Student homework submission | PASS | Student inserted own text answer plus owned private file reference |
+| Student cannot submit draft homework | PASS | Attempt rejected |
+| Student cannot change grades | PASS | Marks remained unchanged |
+| Admin grading → student feedback | PASS | Admin marked submission and student then read marks/feedback |
+| Own homework storage object path | PASS | Student could insert/read own metadata object in published homework |
+| Other student's homework path | PASS | Attempt rejected |
+| Unpublished homework storage path | PASS | Attempt rejected |
+| Own open exam answer-sheet storage path | PASS | Student could insert/read own metadata object during an open exam |
+| Other student's exam storage path | PASS | Attempt rejected |
+| Future exam file upload path | PASS | Attempt rejected |
+
+**Scope qualification:** Storage-object metadata inserts test PostgreSQL storage RLS, **not** actual browser file bytes, storage upload API, MIME enforcement or signed URL delivery. Browser access was unavailable in this environment: public site DNS/cached fetch could not be resolved, so no new live browser test was performed. Real student-browser E2E, private signed links and responsive mobile rendering remain unverified.
