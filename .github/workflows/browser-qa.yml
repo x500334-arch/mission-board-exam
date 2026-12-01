@@ -1,0 +1,42 @@
+name: Mission Board Exam — browser QA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  browser-qa:
+    name: Live Pages smoke (desktop, mobile, optional authenticated)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_SITE_URL: https://x500334-arch.github.io/mission-board-exam/
+      QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
+      QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
+      QA_STUDENT_EMAIL: ${{ secrets.QA_STUDENT_EMAIL }}
+      QA_STUDENT_PASSWORD: ${{ secrets.QA_STUDENT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify JS syntax
+        run: |
+          node --check app.js
+          node --check qa/browser-smoke.mjs
+      - name: Browser tests against deployed GitHub Pages
+        run: node qa/browser-smoke.mjs
+      - name: Save browser screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-qa-screenshots
+          path: qa-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
