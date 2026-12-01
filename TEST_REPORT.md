@@ -142,3 +142,13 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS after fix:** After both subjective questions received grades (2 and 3.5 marks) and a 2-mark correct MCQ, publication succeeded with total 7.5 marks.
 - **Data preservation:** Test exam, questions, keys, grades, submission and publication were rolled back; original Demo Test 01 unchanged.
 - **Live browser still BLOCKED:** Direct HTTP attempt to GitHub Pages failed DNS resolution in this environment. No new real browser navigation/mobile tests can be claimed here.
+
+## 2026-12-01 — New bug discovery and database fix: total score bypass
+- **FAIL REPRODUCED (before fix):** With a temporary subjective question carrying 5 marks but **no saved question-level grade**, a direct administrator UPDATE could set final score to 5. The database previously checked only lower/upper marks limits, not whether the score was justified by saved per-question grades.
+- **FIX APPLIED:** Supabase migration `enforce_total_score_matches_question_grades` changes `private.protect_exam_grade()` to require `score = mcq_score + SUM(exam_question_grades.marks)` on every UPDATE. Frontend grading remains question-wise.
+- **PASS AFTER FIX:** Direct manipulated total was rejected.
+- **PASS AFTER FIX:** Saving a subjective grade of 3 alongside a 2-mark MCQ recalculated the total to 5.
+- **PASS AFTER FIX:** Fully graded result was published with feedback.
+- **PASS AFTER FIX:** Updating the subjective grade from 3 to 4 updated total to 6; deleting the grade returned total to 2.
+- **Data protection:** All temporary test records rolled back. No existing submissions or exam schedules were changed.
+- **Browser:** Independent web fetch of GitHub Pages returned cache miss, not evidence of app downtime. No live browser E2E tests performed in this round.
