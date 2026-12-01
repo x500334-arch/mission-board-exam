@@ -14,3 +14,14 @@ Baseline verified commit b6176f9: progress dashboard and profile sign-out. Earli
 - GitHub commit `27ddd00ccbb6d1d5ad0456b9d33dafdece856062` adds optional exam upload, admin signed private-sheet viewing, question-wise grading forms and result publication after all subjective questions are graded.
 - Verified database schema, policies, bucket properties, unchanged existing submissions and source presence. JavaScript syntax compiled successfully. **Live student browser workflow not yet tested**.
 - Still pending: isolated student end-to-end test, admin grading browser test, answer-key release, atomic question generator, 75-day plan and weak chapter identification.
+
+## 2026-12-01 — Remaining core features implemented
+- Supabase migration `controlled_exam_answer_key_release`: exam `key_released` toggle, RLS for published student submissions after exam closes; database guard against early release.
+- Supabase migrations `atomic_exam_question_generator_and_student_performance` and `fix_atomic_generator_variable_collision`: transactional admin-only question generation from existing matching question bank; secure student chapter performance RPC.
+- Supabase migration `student_released_answer_keys_secure_rpc`: published-result student can retrieve released keys only after the exam is closed.
+- GitHub app.js commit `90cb66c4029ce16515b37642ce8b51acb788fc7f`: Admin key release button and atomic RPC generator, student answer key display after authorized release.
+- GitHub app.js commit `f89489fa82a2d176c331d3628512e92463846daf`: 75-day Maths/Science study plan (1 Dec 2026–13 Feb 2027, 60 minutes each daily), resource-driven chapter plan with fallback, published-result weak chapter dashboard.
+- Supabase migration `private_homework_answer_file_uploads`: private `homework-files` PDF/JPEG/PNG uploads <=10 MiB, owner path validation, signed private viewing.
+- GitHub app.js commit `5c1694cc65fa2c245c8df03673f433ed5de68ee4`: Homework file attachments and admin private viewing alongside typed answers.
+- Functionality verified with rollback-safe SQL tests for copied answer keys and no partial inserts, draft/published restrictions, key release timing, key visibility, normalized chapter performance and homework path validation. Admin-only RPC restriction also tested; prior demo records unchanged.
+- Still pending (needs actual Cloud Browser + isolated approved student): real student sign-in and exam/homework file upload, signed private file download, result visibility and publication, countdown/submission under network issues, mobile responsive viewport check. Supabase Auth leaked-password protection remains disabled and requires settings action.
