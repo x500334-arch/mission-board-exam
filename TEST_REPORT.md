@@ -152,3 +152,15 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS AFTER FIX:** Updating the subjective grade from 3 to 4 updated total to 6; deleting the grade returned total to 2.
 - **Data protection:** All temporary test records rolled back. No existing submissions or exam schedules were changed.
 - **Browser:** Independent web fetch of GitHub Pages returned cache miss, not evidence of app downtime. No live browser E2E tests performed in this round.
+
+## 2026-12-01 — Critical published-result regrading lifecycle regression
+
+- **BUG FOUND (database reproduction):** A fully graded result remained `published=true` after its only required subjective question grade was deleted, making the publicly visible result incomplete. Reproduced with an isolated temporary exam/grade in an explicit rollback transaction.
+- **FIX APPLIED:** Supabase migration `unpublish_result_if_subjective_grade_removed` updates the server-side question-grade recalculation trigger: when any required subjective question is ungraded, the related result automatically becomes unpublished while the score recalculates.
+- **PASS AFTER FIX:** Fully graded subjective result published normally.
+- **PASS AFTER FIX:** Deleting its only required subjective grade set total marks back to 0 and set `published=false` automatically.
+- **PASS AFTER FIX:** Admin attempt to republish before regrading was rejected.
+- **PASS AFTER FIX:** Restoring the grade (3 marks) allowed admin to publish again with correct marks.
+- **Data preservation:** All test records were rolled back; post-test counts: one existing exam, four questions, zero submissions, zero subjective grades, one approved admin, zero uploaded files.
+- **Browser blocker:** Live GitHub Pages access failed DNS resolution from the testing runtime. These are database tests, not live E2E tests. Mobile viewport, actual student login and files remain NOT TESTED.
+- **Supabase security advisor outstanding:** 3 deliberately exposed authenticated security-definer RPCs require further security review, and leaked-password protection remains disabled. Do not mark project production-ready.
