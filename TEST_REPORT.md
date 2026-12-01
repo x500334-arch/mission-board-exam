@@ -76,3 +76,13 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS (static only)** — Latest `app.js` passed JavaScript syntax compilation after the feature additions.
 - **Data preservation:** all SQL test records rolled back. Final recorded counts: 1 exam, 4 questions, 0 resources, 0 submissions, 0 homework, 0 stored files.
 - **NOT TESTED** — Real student Cloud Browser uploads, signed URL rendering, admin marks feedback and publication, responsive mobile interface, unreliable network timed submission. Do not mark these PASS without an actual observed browser run.
+
+## 2026-12-01 — Post-implementation independent verification
+
+- **PASS (source):** Latest GitHub `app.js` fetched directly and parsed with the JavaScript compiler; no syntax errors. Verified atomic-generator RPC call, admin key-release UI control, secure released-key RPC usage, homework file-upload code path, performance RPC, and 75-day planner code are present. This is static code verification, **not** browser behavior.
+- **PASS (executed JavaScript):** Executed the actual `renderStudyPlanner` function extracted from latest `app.js`. It produced exactly 75 day rows, with day 1 on 1 December, day 75 on 13 February, 45 learn rows, 15 revision rows, and 15 practice-test rows.
+- **PASS (database):** Live Supabase contains 1 existing demo exam, 4 questions, 4 answer keys, 0 exam submissions, 0 homework submissions and 0 uploaded files. The demo exam schedule was unchanged (2 December 2026, 17:00–17:30 IST) and its answer key remains unreleased.
+- **PASS (bucket configuration):** `exam-answer-sheets` and `homework-files` buckets remain private with 10 MiB size limits.
+- **PASS (responsive CSS presence only):** `style.css` contains a mobile breakpoint at 600px, and a two-column navigation grid breakpoint at 480px. Actual mobile rendering remains **NOT TESTED**.
+- **BLOCKED (independent live page fetch):** Public site fetch failed due to external cache/network resolution, so no new live browser test was performed in this verification.
+- **Outstanding:** Approved student browser test, actual uploads and signed URLs, exam submission, admin marking, publication visibility, mobile rendering and Auth leaked-password protection setting. Earlier Cloud Browser admin navigation results are only externally reported in this file.
