@@ -36,3 +36,7 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 
 ## 2026-12-01 — Direct score-edit vulnerability fixed
 - New regression found admin API could set a final exam score inconsistent with per-question grades. Migration `enforce_total_score_matches_question_grades` enforces total = MCQ score + saved subjective grade sum; verifies grade add/update/delete and result publication continue working. Full rollback-safe SQL test PASS; real browser E2E still pending.
+
+## 2026-12-01 — Published grade deletion regression fixed
+- Supabase migration `unpublish_result_if_subjective_grade_removed` makes result publication state consistent with required subjective grade completeness. Deleting a required grade auto-unpublishes; after regrading admins can republish. Rollback-safe SQL verified published → grade removed → hidden → grade restored → republished.
+- DB records unchanged, and current security-advisor warnings remain: three callable security-definer RPCs plus disabled leaked-password protection. Browser end-to-end and mobile device verification remain pending.
