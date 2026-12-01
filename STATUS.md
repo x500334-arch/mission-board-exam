@@ -33,3 +33,6 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - Confirmed and fixed a grading/publication server gap: administrators could publish a result before all subjective questions were graded by bypassing frontend validations. Migration `block_publishing_incompletely_graded_exams` now rejects incomplete marking on the database side.
 - Re-tested both rejected partial publication and successful fully graded publication (7.5 marks, all simulated records rolled back).
 - Remaining browser QA and Supabase Auth leaked-password protection setting are not yet complete.
+
+## 2026-12-01 — Direct score-edit vulnerability fixed
+- New regression found admin API could set a final exam score inconsistent with per-question grades. Migration `enforce_total_score_matches_question_grades` enforces total = MCQ score + saved subjective grade sum; verifies grade add/update/delete and result publication continue working. Full rollback-safe SQL test PASS; real browser E2E still pending.
