@@ -23,3 +23,26 @@ Observation: rapid clicks initially displayed the previous page while asynchrono
 - PASS: no pre-existing submissions, grades or uploads modified (all counts 0).
 - NOT TESTED: actual student answer sheet upload; admin signed URL opening; grading scores update; result publication; mobile layout.
 - For Cloud Browser agent: use isolated approved student and a newly created isolated open exam. Check upload validation, full grading and hidden unpublished results. Do not alter Demo Test 01 or disclose student data.
+
+## 2026-12-01 — Database grading rollback tests
+
+The development chat ran actual SQL verification inside explicit transactions followed by ROLLBACK. These tests used a temporary exam, MCQ and subjective questions, and an existing approved admin identity as a simulated submitter. **They are database logic tests, not authenticated student-browser tests.**
+
+| Test | Outcome |
+|---|---|
+| Correct MCQ answer earns 2 marks | PASS |
+| Wrong MCQ answer earns 0 marks | PASS |
+| Submission-provided fake score and published flag overwritten | PASS |
+| Subjective grade of 2.5 increases total to 4.5 | PASS |
+| Subjective grade above question maximum blocked | PASS |
+| Manually lowering total below MCQ score blocked | PASS |
+| Manually marking an MCQ as subjective blocked | PASS |
+| Subjective grade update recalculates total | PASS |
+| Subjective grade delete recalculates total | PASS |
+| All test-created records rolled back | PASS |
+| GitHub app.js syntax check via JavaScript parser | PASS |
+| Private upload, signed URL, subjective grading UI wiring exists | PASS (static only) |
+
+Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissions, 0 question grades, 0 answer-sheet uploads; existing records unchanged.
+
+**Not tested:** actual authenticated student role/RLS, real PDF/photo upload and signed URL retrieval, admin/student E2E browser workflows, mobile layout, exam deadline handling on unstable connections. Security advisor still reports leaked-password protection disabled; this is a project Auth setting, not a code failure.
