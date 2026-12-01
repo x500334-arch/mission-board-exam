@@ -196,3 +196,16 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 **Remaining Auth warning:** Supabase organization `mission-board-exam` was verified as `tier_free`. `Leaked Password Protection` is not available on the Free plan and remains the **only Security Advisor warning**. No billing upgrade or authentication-provider settings were changed. Client-side 12-character registration policy is not server-side protection.
 
 **Data preservation:** Counts verified: 1 exam, 4 questions, 0 submissions, 0 uploaded files, 1 approved admin. No QA records persisted. Setup details: [qa/README.md](qa/README.md).
+
+## 2026-12-01 — Extended GitHub Actions real-browser + mocked-API interaction verification
+- **Source of observed results:** GitHub Actions Chromium workflow run [46681301776](https://github.com/x500334-arch/mission-board-exam/actions/runs/46681301776) completed successfully, with browser logs and screenshots. Its JS syntax check, browser setup, live public smoke tests, mocked role navigation, and new mock interaction tests all passed.
+- **PASS (real deployed site, unauthenticated):** HTTP 200 and no horizontal overflow at 360/390px mobile, 768px tablet, and 1365px desktop; theme toggle/persistence; client-side registration password length rejection.
+- **PASS (real frontend, mocked auth/data, 390px):** All admin navigation sections 14/14 and student navigation 12/12, correct section headings.
+- **PASS (real frontend, mocked APIs):** Student clicked through exam, submitted mock MCQ + subjective answer, and expected mock submission payload was captured.
+- **PASS (real frontend, mocked APIs):** Student attached a fake PDF to homework; frontend invoked mock private storage upload with expected owner path and saved mock file reference.
+- **PASS (real frontend, mocked APIs):** Admin entered subjective question marks, saved feedback and published a mock submission.
+- **PASS (real frontend, mocked APIs):** Admin requested a private homework signed URL and saved mock homework marks/feedback.
+- **Privacy:** No real student file, exam record, registration or credential was used. Authenticated dashboard screenshots are intentionally disabled.
+- **Test infrastructure optimized:** Workflow added branch-level concurrency cancellation, browser binary caching, and JS syntax verification before downloading Playwright.
+- **REAL-AUTH E2E STILL SKIPPED:** GitHub Actions lacks `QA_ADMIN_EMAIL`, `QA_ADMIN_PASSWORD`, `QA_STUDENT_EMAIL`, `QA_STUDENT_PASSWORD` secrets. Email verification, actual Storage upload/download, true Auth/RLS navigation and database-backed exam grading/publication through the browser remain NOT TESTED.
+- **Auth security warning remains:** Supabase org is Free tier; leaked-password protection is not available there. Client-only password length checks do not replace server-side Auth policy.
