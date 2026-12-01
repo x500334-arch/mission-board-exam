@@ -61,3 +61,18 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **PASS — Admin navigation (14/14):** Cloud Browser opened the live site with an existing admin session. Clicked Students, Subjects, Add resource, Lecture, Notes, Question Bank, Board Paper, Study Plan, Announcement, Homework, Class, Exams, Results and Doubts. Each matching visible heading was observed, including Scheduled Tests for Exams. This verifies page rendering, not submission or editing workflows.
 - **BLOCKED — Mobile viewport:** Cloud Browser was available, but its exposed browser API did not provide a viewport resize/device emulation operation. Observed desktop viewport: 1363 × 936 CSS pixels; document width 1363 pixels on the final Doubts page. No mobile layout PASS claimed.
 - No application code, student records, database schema or exam schedules modified.
+
+## 2026-12-01 — Remaining-feature database tests (new)
+- **PASS** — Atomic generator copied 2 MCQs plus 2 matching protected answer keys from source exam into a temporary draft.
+- **PASS** — Insufficient subjective question bank raised an error; no partial inserts occurred.
+- **PASS** — Generator refused to edit a published exam and refused unauthorized authenticated user.
+- **PASS** — An attempted answer-key release before exam close was rejected by a database trigger.
+- **PASS** — Released-answer-key RPC returned no keys until approved admin release after exam end AND published result.
+- **PASS** — Correct released answer appeared after release for the simulated approved identity.
+- **PASS** — Published chapter performance calculation returned 100% on an isolated full-score exam.
+- **PASS** — An unapproved authenticated identity received no released answer keys or chapter-performance results.
+- **PASS** — Homework ownership validation accepted own storage path and rejected a different owner's path.
+- **PASS** — `exam-answer-sheets` and `homework-files` buckets remained non-public with PDF/JPEG/PNG MIME allowlist and 10 MiB max.
+- **PASS (static only)** — Latest `app.js` passed JavaScript syntax compilation after the feature additions.
+- **Data preservation:** all SQL test records rolled back. Final recorded counts: 1 exam, 4 questions, 0 resources, 0 submissions, 0 homework, 0 stored files.
+- **NOT TESTED** — Real student Cloud Browser uploads, signed URL rendering, admin marks feedback and publication, responsive mobile interface, unreliable network timed submission. Do not mark these PASS without an actual observed browser run.
