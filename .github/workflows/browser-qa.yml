@@ -30,8 +30,11 @@ jobs:
         run: |
           node --check app.js
           node --check qa/browser-smoke.mjs
+          node --check qa/mock-dashboard.mjs
       - name: Browser tests against deployed GitHub Pages
-        run: node qa/browser-smoke.mjs
+        run: |
+          node qa/browser-smoke.mjs
+          node qa/mock-dashboard.mjs
       - name: Save browser screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
