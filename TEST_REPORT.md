@@ -55,3 +55,9 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - Existing database records unchanged: all tests used explicit rollback or denied operations.
 - Scope: direct database authorization tests. Does **not** replace an actual approved student sign-in, real object upload, signed URL and admin grading browser test.
 - Public live URL fetch from this chat could not be confirmed (fetch cache miss); prior Cloud Browser admin smoke tests remain valid only for the version tested then.
+
+## 2026-12-01 — Targeted navigation and mobile retest
+
+- **PASS — Admin navigation (14/14):** Cloud Browser opened the live site with an existing admin session. Clicked Students, Subjects, Add resource, Lecture, Notes, Question Bank, Board Paper, Study Plan, Announcement, Homework, Class, Exams, Results and Doubts. Each matching visible heading was observed, including Scheduled Tests for Exams. This verifies page rendering, not submission or editing workflows.
+- **BLOCKED — Mobile viewport:** Cloud Browser was available, but its exposed browser API did not provide a viewport resize/device emulation operation. Observed desktop viewport: 1363 × 936 CSS pixels; document width 1363 pixels on the final Doubts page. No mobile layout PASS claimed.
+- No application code, student records, database schema or exam schedules modified.
