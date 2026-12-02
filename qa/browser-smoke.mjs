@@ -31,10 +31,10 @@ for (const [name, width, height] of [['mobile360',360,780],['mobile390',390,844]
   await check(name + ' public login and responsive layout', async () => {
     const { context, page } = await open({ width, height }, name);
     try {
-      assert(await page.locator('h1').first().innerText() === 'Mission Board Exam', 'login heading missing');
-      assert(await page.locator('#auth input[name=email]').count() === 1, 'email input missing');
+      assert((await page.locator('#auth-title').innerText()).trim() === 'Login', 'login heading missing');
+      assert(await page.locator('#auth input[name=username]').count() === 1, 'username input missing');
       assert(await page.locator('#auth input[name=password]').count() === 1, 'password missing');
-      assert(await page.locator('#auth button').count() >= 2, 'login/register buttons missing');
+      assert(await page.locator('#register').isVisible(), 'login/register buttons missing');
       const dimensions = await page.evaluate(() => ({ visible: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       assert(dimensions.scroll <= dimensions.visible + 2, 'horizontal overflow ' + JSON.stringify(dimensions));
       assert(await page.locator('#auth button').first().isEnabled(), 'Login button disabled');
@@ -51,13 +51,20 @@ await check('dark mode and persistence', async () => {
     await page.screenshot({ path: 'qa-artifacts/mobile-dark.png', fullPage: true });
   } finally { await context.close(); }
 });
-await check('new registration requires 12+ characters without submitting registration', async () => {
+await check('login accepts typed credentials and signup hides length hint', async () => {
   const { page, context } = await open({ width: 390, height: 844 }, 'registration-before');
   try {
-    await page.locator('#auth input[name=email]').fill('qa-no-signup@example.invalid');
-    await page.locator('#auth input[name=password]').fill('12345678901');
+    const username = page.locator('#auth input[name=username]');
+    const password = page.locator('#auth input[name=password]');
+    await username.fill('qa_user');
+    await password.fill('abc');
+    assert(await username.inputValue() === 'qa_user', 'username cannot be typed');
+    assert(await password.inputValue() === 'abc', 'password cannot be typed');
+    assert(await password.getAttribute('minlength') === null, 'login still imposes a password length');
     await page.locator('#register').click();
-    await page.waitForFunction(() => document.querySelector('#msg')?.textContent.includes('12 characters'), { timeout: 3000 });
+    assert(await page.locator('#signup').isVisible(), 'signup did not open');
+    assert(!(await page.locator('#signup').innerText()).includes('Minimum 12 characters'), 'signup still shows old hint');
+    assert(await page.locator('#signup input[name=password]').getAttribute('placeholder') === null, 'signup password still has a placeholder');
   } finally { await context.close(); }
 });
 async function readonlyRole(role, email, password, expected) {
@@ -65,7 +72,7 @@ async function readonlyRole(role, email, password, expected) {
   await check(role + ' authenticated navigation (read-only)', async () => {
     const { page, context } = await open({ width: 390, height: 844 }, role + '-before');
     try {
-      await page.locator('#auth input[name=email]').fill(email);
+      await page.locator('#auth input[name=username]').fill(email);
       await page.locator('#auth input[name=password]').fill(password);
       await page.locator('#auth button').first().click();
       await page.locator('#nav button').first().waitFor({ timeout: 25000 });
@@ -87,10 +94,10 @@ async function readonlyRole(role, email, password, expected) {
   });
 }
 await readonlyRole('admin', process.env.QA_ADMIN_EMAIL, process.env.QA_ADMIN_PASSWORD, [
-  'Students','Subjects','Add resource','Lecture','Notes','Question Bank','Board Paper','Study Plan','Announcement','Homework','Class','Exams','Results','Doubts'
+  'Overview','Students','Subjects','Add Resource','Lectures','Notes','Question Bank','Board Papers','Study Plan','Announcements','Homework','Classes','Exams','Results','Doubts'
 ]);
 await readonlyRole('student', process.env.QA_STUDENT_EMAIL, process.env.QA_STUDENT_PASSWORD, [
-  'Lecture','Notes','Question Bank','Board Paper','Study Plan','Announcement','Homework','Class','Progress','Exams','Results','Doubts'
+  'Overview','Lectures','Notes','Question Bank','Board Papers','Study Plan','Announcements','Homework','Classes','Progress','Exams','Results','Doubts'
 ]);
 await browser.close();
 console.log('BROWSER_QA_SUMMARY', JSON.stringify({ passed: errors.length === 0, failures: errors, snapshots }));
