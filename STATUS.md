@@ -71,3 +71,8 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - GitHub-hosted Chromium run 46682257389 SUCCESS. Added `qa/real-anon-security.mjs` performing 8 read-only live API access checks: anonymous keys, submissions, grades, questions, performance and released-key RPC access returned permission denied (42501); both private storage bucket listing requests returned zero objects (non-conclusive without private test fixtures).
 - This removes the prior live-browser network blocker for **public and unauthenticated tests** and provides repeatable live anon security checks. Existing real-auth browser E2E remains blocked by missing dedicated QA credentials.
 - Supabase organization Free tier: leaked-password protection warning still requires plan feature; client-side 12-char registration check is supplementary, not a server-side enforcement substitute.
+
+## 2026-12-03 — Authentication form and approval UI
+- Registration now validates password confirmation and prevents repeat submits while the request is active. Sign-in has a password visibility control. Mobile navigation exposes its expanded state and closes with Escape. Commits f43bcdd and 5f4c0e2.
+- Student approvals now has name/username search, status filter, an approval count and confirmation from the saved profile row. Commit 33f5c50. The current approval flag groups pending and suspended accounts.
+- Reference Images 2 and 3 were absent from the supplied attachment. Visual comparison requires the two screenshots.
