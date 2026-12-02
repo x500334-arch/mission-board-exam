@@ -217,3 +217,9 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - **OBSERVED (not complete proof of protection):** Anonymous listings of both private buckets `exam-answer-sheets` and `homework-files` returned zero objects and no error. With zero stored objects, this only proves no enumeration at test time; a known private-object download and signed URL authorization still require a real QA file and approved test identities.
 - **Scope:** Eight read-only checks through real Supabase API. No test accounts, real files, exam submissions or grading records created. Existing mock browser and public responsive tests also passed in the same run.
 - **Remaining:** Approved admin/student end-to-end Auth and actual upload/signed URL/grade/publication workflow cannot be verified without isolated QA accounts and credentials configured as GitHub Actions Secrets. Supabase Free-tier leaked-password protection remains unavailable; existing advisor warning is not cleared.
+
+## 2026-12-03 — Authentication form and approval UI
+- PASS — Cloud Browser opened the deployed redesigned admin workspace using the existing session. Clicked all 15 sidebar sections and verified each matching visible page heading. Desktop Students page measured 1363 CSS px for both viewport and document width.
+- PASS — JavaScript syntax checks for the form, mobile navigation and approval roster commits.
+- VERIFIED CONFIGURATION — Active account-auth Edge Function with server-side 12-character signup check, student/pending defaults and signup rate-limit call. Live database has a unique lower(username) index and private exam-answer-sheets and homework-files buckets.
+- PENDING — Fresh Cloud Browser reload still lacked the new student search marker. Latest commit deployment, mobile width matrix, real username signup/login, approvals and file workflows await verification. Existing admin navigation evidence applies to the deployed build observed during the run.
