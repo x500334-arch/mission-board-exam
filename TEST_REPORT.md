@@ -264,3 +264,6 @@ Post-test record counts: 1 existing exam, 4 existing questions, 0 exam submissio
 - Cloud Browser PASS: live Sign up opened, password minimum is six, confirmation field exists, and the old 12-character hint is absent. No signup submitted in this check.
 - Supabase aggregate check: two legacy Auth accounts lack profiles and zero username-flow accounts lack profiles. Three students have approval disabled and one is approved. These counts do not establish ownership.
 - GitHub Actions run 47200611727 browser job passed. The later validation-alignment patch received a JavaScript syntax check. Its live deployment and isolated approval cycle are pending.
+
+## December 4 — release follow-up
+Live database recheck: two legacy Auth users without profiles, zero username-flow Auth users without profiles. No identity inferred or modified. Run 47202229890 verified public responsive pages, theme, real admin navigation and recovery listing, plus mocked student UI. Real student navigation was skipped for missing secrets. Android run 47198575314 verified the debug APK and uploaded unexpired artifact 15769074592. Fresh reruns requested for both jobs. Build verification does not establish physical-device behavior.
