@@ -8,3 +8,6 @@ Read latest HEAD before changes. Preserve existing records and schedules. Execut
 
 ## December 4 — release follow-up
 Complete a disposable production signup/approval/suspension test with an isolated authenticated student session and verify account deletion. Match the reported legacy identity privately before recovery. Rerun real exam/homework/private storage regressions and complete physical Android verification.
+
+## Approved student release regression
+Remaining release checks: real approved-student browser dashboard/navigation, authenticated result publication plus student readback, private upload/download and cross-student isolation regression, and physical Android installation and usage. The isolated backend registration/approval/login, homework, exam grading and cleanup checks have passed.
