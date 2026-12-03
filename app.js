@@ -160,8 +160,9 @@ async function extra(k,el,admin){
  if(f.dataset.grade){
  check(await db.from('exam_question_grades').upsert({exam_id:examId,student_id:studentId,question_id:Number(f.dataset.question),marks:Number(v.marks),feedback:v.feedback},{onConflict:'exam_id,student_id,question_id'}));
  }else{
- const required=questionList.filter(q=>q.exam_id===examId&&!q.choices.length);
- if(required.some(q=>!grades.some(g=>g.exam_id===examId&&g.student_id===studentId&&g.question_id===q.id)))throw Error('Grade all subjective questions before publishing');
+ const required=questionList.filter(q=>Number(q.exam_id)===examId&&!q.choices.length);
+ const latestGrades=check(await db.from('exam_question_grades').select('question_id').eq('exam_id',examId).eq('student_id',studentId));
+ if(required.some(q=>!latestGrades.some(g=>Number(g.question_id)===Number(q.id))))throw Error('Grade all subjective questions before publishing');
  check(await db.from('exam_submissions').update({feedback:v.feedback,published:true}).eq('exam_id',examId).eq('student_id',studentId));
  }
  await extra(k,el,admin);
