@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mission Board Exam</string>
+    <string name="loading">Loading Mission Board Exam…</string>
+    <string name="offline_title">Connection needed</string>
+    <string name="offline_detail">Connect to the internet to access your lessons, homework, exams and results.</string>
+    <string name="retry">Try again</string>
+</resources>
