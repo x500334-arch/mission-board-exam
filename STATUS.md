@@ -76,3 +76,8 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - Registration now validates password confirmation and prevents repeat submits while the request is active. Sign-in has a password visibility control. Mobile navigation exposes its expanded state and closes with Escape. Commits f43bcdd and 5f4c0e2.
 - Student approvals now has name/username search, status filter, an approval count and confirmation from the saved profile row. Commit 33f5c50. The current approval flag groups pending and suspended accounts.
 - Reference Images 2 and 3 were absent from the supplied attachment. Visual comparison requires the two screenshots.
+
+## 2026-12-03 — Real student lifecycle/browser QA verified
+- One-time Chromium run [47153665370](https://github.com/x500334-arch/mission-board-exam/actions/runs/47153665370) successfully performed actual test-account signup, blocked-before-approval login, QA-admin approval, real authenticated student login with mobile navigation 13/13, and logout.
+- Overall one-time run conclusion **FAIL** because a Playwright cleanup UI status-chip assertion timed out. Direct Supabase SQL independently confirmed the QA profile is `approved=false` (suspended); therefore the account does not retain approved dashboard access.
+- Removed one-time provisioning from ongoing CI (to prevent creating more test accounts). Real student navigation and approval gating proven; real file upload, file access and complete graded exam publishing E2E remain separate pending validation.
