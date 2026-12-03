@@ -5,3 +5,6 @@ Read latest HEAD before changes. Preserve existing records and schedules. Execut
 1. Identify the reported account privately before any recovery or approval.
 2. Run and clean up a fresh isolated username registration, approval and suspension cycle against production.
 3. Verify the latest Pages deployment, cross-user authorization, assessment regression coverage and Android on a physical device.
+
+## December 4 — release follow-up
+Complete a disposable production signup/approval/suspension test with an isolated authenticated student session and verify account deletion. Match the reported legacy identity privately before recovery. Rerun real exam/homework/private storage regressions and complete physical Android verification.
