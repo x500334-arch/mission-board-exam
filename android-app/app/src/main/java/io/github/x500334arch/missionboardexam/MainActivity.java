@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private View loading;
     private View offline;
     private ValueCallback<Uri[]> fileCallback;
+    private boolean mainFrameFailed = false;
     private static final int FILE_PICKER_REQUEST = 1001;
 
     @Override public void onCreate(Bundle state) {
@@ -62,14 +63,23 @@ public class MainActivity extends Activity {
                 catch(ActivityNotFoundException ignored) { }
                 return true;
             }
+            @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon) {
+                mainFrameFailed = false;
+            }
             @Override public void onPageFinished(WebView view,String url) {
-                // Page is usable even when a CDN resource fails: show its own error message.
                 loading.setVisibility(View.GONE);
-                offline.setVisibility(View.GONE);
-                web.setVisibility(View.VISIBLE);
+                // Keep the offline panel visible after a main-frame network failure.
+                if(mainFrameFailed){
+                    web.setVisibility(View.INVISIBLE);
+                    offline.setVisibility(View.VISIBLE);
+                }else{
+                    offline.setVisibility(View.GONE);
+                    web.setVisibility(View.VISIBLE);
+                }
             }
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){
                 if(request.isForMainFrame()) {
+                    mainFrameFailed = true;
                     loading.setVisibility(View.GONE);
                     web.setVisibility(View.INVISIBLE);
                     offline.setVisibility(View.VISIBLE);
@@ -96,6 +106,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadHome(){
+        mainFrameFailed = false;
         offline.setVisibility(View.GONE);
         web.setVisibility(View.INVISIBLE);
         loading.setVisibility(View.VISIBLE);
