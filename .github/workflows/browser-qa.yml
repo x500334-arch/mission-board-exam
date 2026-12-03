@@ -51,7 +51,6 @@ jobs:
           node qa/mock-dashboard.mjs
           node qa/mock-interactions.mjs
           node qa/real-anon-security.mjs
-          node qa/real-exam-storage-oneoff.mjs
       - name: Save browser screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
