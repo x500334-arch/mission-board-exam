@@ -31,6 +31,20 @@ try {
     await inspect('anonymous homework-file storage list denied or empty',()=>client.storage.from('homework-files').list('',{limit:2}));
     return test;
   });
+  const orphanSecurity=await page.evaluate(async()=>{
+    const response=await fetch(MBE.url+'/functions/v1/admin-profile-recovery',{
+      method:'POST',headers:{'Content-Type':'application/json','apikey':MBE.key},
+      body:JSON.stringify({action:'list'})
+    });
+    const data=await response.json().catch(()=>({}));
+    return {status:response.status,exposedAccounts:Array.isArray(data.accounts)?data.accounts.length:0};
+  });
+  if(![401,403].includes(orphanSecurity.status)||orphanSecurity.exposedAccounts){
+    failures.push('Anonymous account recovery endpoint exposure');
+    console.error('FAIL REAL ANON: admin recovery allowed unauthorized account listing');
+  }else{
+    console.log('PASS REAL ANON: anonymous access to account recovery denied HTTP '+orphanSecurity.status);
+  }
   for(const x of results){
     if(!x.safe){failures.push(x.name+' returned '+x.returnedRows+' rows');console.error('FAIL REAL ANON:',x.name);}
     else console.log('PASS REAL ANON:',x.name,'error='+x.errorCode,'rows='+x.returnedRows);
