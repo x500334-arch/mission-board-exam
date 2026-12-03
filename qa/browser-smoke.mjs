@@ -80,7 +80,14 @@ async function readonlyRole(role, email, password, expected) {
       for (const section of expected) {
         const button = page.locator('#nav button').filter({ hasText: section }).first();
         assert(await button.count() > 0, 'missing nav ' + section);
-        await button.click();
+        // Mobile sidebar is off-canvas and closes after each selection.
+        // Open it for each click rather than scrolling a hidden button into view.
+        const menu = page.locator('#menu-toggle');
+        if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') {
+          await menu.click();
+          assert(await menu.getAttribute('aria-expanded') === 'true', 'mobile menu did not open for ' + section);
+        }
+        await button.click({ timeout: 10000 });
         const content = page.locator('#content');
         await content.waitFor({ state: 'visible' });
         await page.waitForTimeout(350);
