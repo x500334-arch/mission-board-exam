@@ -70,7 +70,8 @@ async function fresh(role,overrides={}){
 await check('student submits mock exam with MCQ and subjective answer',async()=>{
  const {context,page}=await fresh('student');
  try{
-  await page.locator('#nav button').filter({hasText:'Exams'}).click();
+  await page.locator('#menu-toggle').click();
+  await page.locator('#nav button[data-section="Exams"]').click();
   await page.locator('button[data-action="attempt"]').click();
   await page.locator('input[type="radio"][value="4"]').check();
   await page.locator('#attempt textarea[name="811"]').fill('Mock explanation');
@@ -86,7 +87,8 @@ await check('student submits mock exam with MCQ and subjective answer',async()=>
 await check('student uploads PDF into private mock homework bucket',async()=>{
  const {context,page}=await fresh('student');
  try{
-  await page.locator('#nav button').filter({hasText:'Homework'}).click();
+  await page.locator('#menu-toggle').click();
+  await page.locator('#nav button[data-section="Homework"]').click();
   const form=page.locator('form[data-resource="91"]');
   await form.locator('input[name="homework_file"]').setInputFiles({name:'qa.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nQA ONLY\n')});
   await form.locator('button').filter({hasText:'Submit homework'}).click();
@@ -102,7 +104,8 @@ await check('admin saves question grade and publishes mock result',async()=>{
  const submitted=[{exam_id:81,student_id:uid,answers:{810:'4',811:'Mock response',_file:'81/'+uid+'/fake.pdf'},score:2,mcq_score:2,published:false,feedback:'',exams:{title:'Mock E2E exam'}}];
  const {context,page}=await fresh('admin',{exam_submissions:submitted});
  try{
-  await page.locator('#nav button').filter({hasText:'Results'}).click();
+  await page.locator('#menu-toggle').click();
+  await page.locator('#nav button[data-section="Results"]').click();
   const form=page.locator('form[data-grade="1"]');
   await form.locator('input[name=marks]').fill('2.5');
   await form.locator('textarea[name=feedback]').fill('Good reasoning');
@@ -121,7 +124,8 @@ await check('admin reviews homework and requests private signed URL',async()=>{
  const home=[{resource_id:91,student_id:uid,answer:'Mock answer',marks:null,feedback:'',file_path:'91/'+uid+'/fake.pdf'}];
  const {context,page}=await fresh('admin',{homework_submissions:home});
  try{
-  await page.locator('#nav button').filter({hasText:'Homework'}).click();
+  await page.locator('#menu-toggle').click();
+  await page.locator('#nav button[data-section="Homework"]').click();
   await page.locator('button[data-homework-file]').click();
   await page.waitForFunction(()=>window.__qa.signed.length===1);
   const form=page.locator('form[data-resource="91"]');
