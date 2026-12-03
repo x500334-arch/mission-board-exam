@@ -110,3 +110,6 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 
 ## December 4 — release follow-up
 Release verification checked main 460b208. Existing live browser QA run 47202229890 passed and skips real student navigation because student test secrets are absent. Android debug APK run 47198575314 passed, including artifact upload. Both jobs were requested to rerun. Physical device verification remains open.
+
+## Approved student release regression
+Real Supabase isolated approved-student backend QA passed login, fixture access, homework submission, exam attempt, automatic grading, duplicate prevention, unpublished results and cleanup. Browser student UI and authenticated result publication remain open. Live Pages CI 47202851471 succeeded. Fresh debug APK artifact 15771633440 verified in Actions metadata.
