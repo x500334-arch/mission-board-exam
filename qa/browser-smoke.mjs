@@ -65,6 +65,25 @@ await check('login accepts typed credentials and signup hides length hint', asyn
     assert(await page.locator('#signup').isVisible(), 'signup did not open');
     assert(!(await page.locator('#signup').innerText()).includes('Minimum 12 characters'), 'signup still shows old hint');
     assert(await page.locator('#signup input[name=password]').getAttribute('placeholder') === null, 'signup password still has a placeholder');
+    const signupPassword=page.locator('#signup input[name=password]');
+    const confirmPassword=page.locator('#signup input[name=confirm_password]');
+    assert(await signupPassword.getAttribute('minlength') === '6', 'signup should not require 12 characters');
+    assert(await confirmPassword.getAttribute('minlength') === '6', 'password confirmation should not require 12 characters');
+    await signupPassword.fill('ninechars');
+    await confirmPassword.fill('ninechars');
+    assert(await signupPassword.evaluate(input=>input.validity.tooShort===false), '9-character password is blocked by browser');
+    const apiCheck=await page.evaluate(async ()=>{
+      const response=await fetch(MBE.url+'/functions/v1/account-auth',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':MBE.key},
+        body:JSON.stringify({action:'register',username:'qa_pw_rule_probe',password:'ninechars',name:'X',board:'CBSE',medium:'English'})
+      });
+      const json=await response.json();
+      return {status:response.status,message:json.error||''};
+    });
+    assert(apiCheck.status===400, 'invalid-name signup probe should be rejected');
+    assert(!apiCheck.message.includes('12 characters'), 'server still requires 12-character passwords');
+    assert(apiCheck.message.includes('name'), 'signup probe did not reach valid-name backend check');
   } finally { await context.close(); }
 });
 async function readonlyRole(role, email, password, expected) {
