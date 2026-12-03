@@ -121,7 +121,7 @@ async function readonlyRole(role, email, password, expected) {
         if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
         await page.locator('#nav button[data-section="Students"]').click();
         const trigger=page.locator('#orphan-refresh');
-        assert(await trigger.isVisible(),'Missing orphan account recovery control');
+        await trigger.waitFor({state:'visible',timeout:12000});
         await trigger.click();
         await page.waitForFunction(()=>!document.querySelector('#orphan-refresh')?.disabled,{timeout:12000});
         const error=await page.locator('#msg').innerText();
