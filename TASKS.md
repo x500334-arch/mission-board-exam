@@ -1,2 +1,7 @@
 # Pending tasks
 Read latest HEAD before changes. Preserve existing records and schedules. Execute in order: secure server-side MCQ grading; subjective marking and controlled answer-key release; private PDF/photo uploads; atomic question generation; 75-day planner and weak chapter analysis; security and browser tests. No AI features or paid services. Use isolated test records. Update STATUS.md and TEST_REPORT.md with evidence after each phase. Never publish credentials or student data. Avoid concurrent edits; re-fetch before commits.
+
+## December 4 release priorities
+1. Identify the reported account privately before any recovery or approval.
+2. Run and clean up a fresh isolated username registration, approval and suspension cycle against production.
+3. Verify the latest Pages deployment, cross-user authorization, assessment regression coverage and Android on a physical device.
