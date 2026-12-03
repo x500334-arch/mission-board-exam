@@ -4,8 +4,8 @@ const site = 'https://x500334-arch.github.io/mission-board-exam/';
 const browser = await chromium.launch({ headless: true });
 await mkdir('qa-artifacts', {recursive:true});
 let failures = [];
-const labelsAdmin=['Students','Subjects','Add resource','Lecture','Notes','Question Bank','Board Paper','Study Plan','Announcement','Homework','Class','Exams','Results','Doubts'];
-const labelsStudent=['Lecture','Notes','Question Bank','Board Paper','Study Plan','Announcement','Homework','Class','Progress','Exams','Results','Doubts'];
+const labelsAdmin=['Dashboard','Students','Subjects','Add resource','Lecture','Notes','Question Bank','Board Paper','Study Plan','Announcement','Homework','Class','Exams','Results','Doubts'];
+const labelsStudent=['Dashboard','Lecture','Notes','Question Bank','Board Paper','Study Plan','Announcement','Homework','Class','Progress','Exams','Results','Doubts'];
 for(const role of ['admin','student']) {
  const context=await browser.newContext({viewport:{width:390,height:844}});
  await context.route('**/supabase.min.js',route=>route.fulfill({body:'',contentType:'application/javascript'}));
@@ -43,10 +43,13 @@ for(const role of ['admin','student']) {
   const actual=await page.locator('#nav button').count();
   if(actual!==expected.length)throw new Error('Navigation expected '+expected.length+', found '+actual);
   for(const section of expected){
-    await page.locator('#nav button').filter({hasText:section}).first().click();
+    // The mobile sidebar is off-canvas by default and collapses on navigation.
+    const menu=page.locator('#menu-toggle');
+    if(await menu.isVisible() && await menu.getAttribute('aria-expanded')!=='true')await menu.click();
+    await page.locator('#nav button[data-section="'+section+'"]').click();
     await page.waitForTimeout(120);
     const heading=await page.locator('#content h2').first().innerText({timeout:3000});
-    const wanted=section==='Exams'?'Scheduled Tests':section==='Progress'?'Study progress':section;
+    const wanted=section==='Dashboard'?'Welcome back':section==='Exams'?'Scheduled Tests':section==='Progress'?'Study progress':section;
     if(!heading.includes(wanted))throw new Error(section+' rendered '+heading);
     const message=await page.locator('#msg').innerText();
     if(message.trim())throw new Error(section+' error: '+message);
