@@ -103,3 +103,7 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 - Added approved-admin-only `admin-profile-recovery` Edge Function and **Students → Missing student profiles → Check accounts** UI. Recovery creates **pending** profile only, never auto-approves; no actual student account was modified.
 - Live authenticated admin read-only lookup of both orphan accounts **PASS** and unauthenticated access **HTTP 401**, GitHub browser QA [#47200611727](https://github.com/x500334-arch/mission-board-exam/actions/runs/47200611727) **SUCCESS**. Previous signup 6-character UI validation, mobile app dashboard and other existing smoke checks passed.
 - Remaining: identify which missing-profile account (if either) is the user's newly created ID; admin must recognize account and enter correct name/board/medium before recovery; click Approve as separate step. Real recovery mutation not executed on genuine users. Supabase leaked-password protection warning still exists.
+
+## December 4 release spot check
+- Live signup confirmed six-character minimum. Deployed account-auth v2 also checks six. Registration form bounds aligned in 530377fcd4af5e238f9c621f179aaec6bbb29f6f.
+- Two legacy Auth accounts lack profiles. The user's account must be matched by its registration username or recognized legacy account in the private admin recovery view before any recovery.
