@@ -29,9 +29,6 @@ jobs:
           node --check qa/mock-dashboard.mjs
           node --check qa/mock-interactions.mjs
           node --check qa/real-anon-security.mjs
-          node --check qa/student-real-oneoff.mjs
-          node --check qa/real-exam-storage-oneoff.mjs
-          node --check qa/cleanup-private-pdfs-oneoff.mjs
       - name: Cache Chromium browser
         uses: actions/cache@v4
         with:
