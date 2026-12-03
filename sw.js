@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mbe-app-shell-v3';
+const CACHE_NAME = 'mbe-app-shell-v4';
 const BASE = self.registration.scope;
 const OFFLINE = new URL('offline.html', BASE).href;
 const SHELL = ['index.html','style.css','app.js','config.js','pwa.js','hub.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','offline.html'].map(path => new URL(path, BASE).href);
