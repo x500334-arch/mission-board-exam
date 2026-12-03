@@ -68,6 +68,7 @@ await check('login accepts typed credentials and signup hides length hint', asyn
     const signupPassword=page.locator('#signup input[name=password]');
     const confirmPassword=page.locator('#signup input[name=confirm_password]');
     assert(await signupPassword.getAttribute('minlength') === '6', 'signup should not require 12 characters');
+    assert(await page.locator('script[src*="app.js?v=20261204-password-fix"]').count() === 1, 'fresh signup script version missing');
     assert(await confirmPassword.getAttribute('minlength') === '6', 'password confirmation should not require 12 characters');
     await signupPassword.fill('ninechars');
     await confirmPassword.fill('ninechars');
