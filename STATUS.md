@@ -113,3 +113,6 @@ Release verification checked main 460b208. Existing live browser QA run 47202229
 
 ## Approved student release regression
 Real Supabase isolated approved-student backend QA passed login, fixture access, homework submission, exam attempt, automatic grading, duplicate prevention, unpublished results and cleanup. Browser student UI and authenticated result publication remain open. Live Pages CI 47202851471 succeeded. Fresh debug APK artifact 15771633440 verified in Actions metadata.
+
+## Release verification follow-up
+Verified live Pages assets match main 658efdc and browser QA 47204581191 succeeded. Real two-student profile and homework isolation passed with cleanup. Actual student browser navigation, fresh authenticated publication, private files and wider isolation remain open. Debug APK rebuild and artifact verified.
