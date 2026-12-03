@@ -56,6 +56,19 @@ for(const role of ['admin','student']) {
     const dimensions=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     if(dimensions.scroll>dimensions.client+2)throw new Error(section+' horizontal overflow '+JSON.stringify(dimensions));
   }
+  if(role==='admin'){
+    const navStudents=page.locator('#nav button[data-section="Students"]');
+    if(await page.locator('#menu-toggle').isVisible() && await page.locator('#menu-toggle').getAttribute('aria-expanded')!=='true')await page.locator('#menu-toggle').click();
+    await navStudents.click();
+    const status=page.locator('#student-status');
+    if(await status.inputValue()!=='waiting')throw new Error('Pending students filter is not default');
+    const refresh=page.locator('#student-refresh');
+    if(!await refresh.isVisible())throw new Error('Student refresh missing');
+    await refresh.click();
+    await page.locator('#student-list-hint').getByText('List updated.',{exact:false}).waitFor({timeout:9000});
+    if(await refresh.isDisabled())throw new Error('Refresh stayed disabled');
+    console.log('PASS: admin pending students default filter and server refresh on mobile');
+  }
   if(role==='student'){
     const bottom=page.locator('#mobile-bottom-nav');
     if(!await bottom.isVisible())throw new Error('S100-like mobile bottom navigation missing');
