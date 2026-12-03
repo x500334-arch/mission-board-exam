@@ -151,7 +151,7 @@ async function page(k){const el=document.querySelector('#content');const admin=p
  el.innerHTML=`<div class="section-heading"><div><h2>Student approvals</h2><p class="muted">${pending} awaiting approval or reinstatement</p></div><button type="button" id="student-refresh" class="button-quiet">↻ Refresh list</button></div>
  <section class="form-grid"><label>Find a student<input type="search" id="student-search" placeholder="Name or username"></label>
  <label>Access status<select id="student-status"><option value="waiting">Pending approval</option><option value="">All students</option><option value="approved">Approved</option></select></label></section>
- <p class="muted caption" id="student-list-hint">Only successfully registered students appear here. New accounts require admin approval.</p><div class="student-list"></div>`;
+ <p class="muted caption" id="student-list-hint">Only successfully registered students appear here. New accounts require admin approval.</p><div class="student-list"></div><section id="orphan-student-accounts"><div class="section-heading"><div><h3>Missing student profiles</h3><p class="muted">Accounts without a profile cannot appear in Pending.</p></div><button type="button" id="orphan-refresh" class="button-quiet">Check accounts</button></div><div id="orphan-list"><p class="muted caption">Admin-only recovery for accounts that were created without a student profile.</p></div></section>`;
  const search=el.querySelector('#student-search'),status=el.querySelector('#student-status'),list=el.querySelector('.student-list'),refreshButton=el.querySelector('#student-refresh');
  const render=()=>{
    const query=search.value.trim().toLowerCase();
@@ -168,6 +168,38 @@ async function page(k){const el=document.querySelector('#content');const admin=p
      }finally{button.disabled=false}
    }));
  };
+ const orphanRefresh=el.querySelector('#orphan-refresh');
+ const orphanList=el.querySelector('#orphan-list');
+ const recoveryApi=async payload=>{
+   const session=check(await db.auth.getSession()).session;
+   if(!session?.access_token)throw Error('Admin session expired. Sign in again.');
+   const response=await fetch(MBE.url+'/functions/v1/admin-profile-recovery',{
+     method:'POST',headers:{'Content-Type':'application/json','apikey':MBE.key,'Authorization':'Bearer '+session.access_token},
+     body:JSON.stringify(payload)
+   });
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(data.error||'Account check failed');
+   return data;
+ };
+ const loadOrphans=async()=>{
+   orphanRefresh.disabled=true;
+   orphanRefresh.textContent='Checking…';
+   try{
+     const data=await recoveryApi({action:'list'});
+     const accounts=data.accounts||[];
+     orphanList.innerHTML=accounts.length?
+       '<p class="muted caption">'+accounts.length+' Auth account(s) without profiles. Only recover accounts you recognize.</p>'+
+       accounts.map(a=>'<article class="orphan-account"><strong>'+esc(a.email||'No email')+'</strong><small class="muted"> · '+esc(a.created_at)+'</small><form data-orphan-id="'+esc(a.id)+'"><label>Student full name<input name="name" required minlength="2" maxlength="90" placeholder="Enter student name"></label><div class="form-grid"><label>Board<select name="board">'+options(['CBSE','HBSE'])+'</select></label><label>Medium<select name="medium">'+options(['Hindi','English','Bilingual'])+'</select></label></div><button type="submit">Create pending profile (not approved)</button></form></article>').join(''):
+       '<p class="muted" role="status">No accounts missing profiles. If a student is absent, check whether registration succeeded.</p>';
+     orphanList.querySelectorAll('form[data-orphan-id]').forEach(form=>form.onsubmit=run(async e=>{
+       const values=Object.fromEntries(new FormData(e.target));
+       await recoveryApi({action:'recover',user_id:form.dataset.orphanId,...values});
+       await page('Students');
+       msg('Student profile created as Pending. Review and approve separately.');
+     }));
+   }finally{orphanRefresh.disabled=false;orphanRefresh.textContent='Check accounts'}
+ };
+ orphanRefresh.onclick=run(loadOrphans);
  search.oninput=render;
  status.onchange=render;
  refreshButton.onclick=run(async()=>{
