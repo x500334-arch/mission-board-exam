@@ -11,3 +11,6 @@ Complete a disposable production signup/approval/suspension test with an isolate
 
 ## Approved student release regression
 Remaining release checks: real approved-student browser dashboard/navigation, authenticated result publication plus student readback, private upload/download and cross-student isolation regression, and physical Android installation and usage. The isolated backend registration/approval/login, homework, exam grading and cleanup checks have passed.
+
+## Release verification follow-up
+Continue with real student browser/mobile navigation, authenticated admin publication and owner/peer result reads, isolated private homework and exam uploads/downloads with a verified Storage cleanup path, and physical Android testing. Two-student profile and homework row isolation are complete.
