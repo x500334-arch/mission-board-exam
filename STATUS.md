@@ -107,3 +107,6 @@ Supabase currently reports two warning categories: (1) three authenticated-calla
 ## December 4 release spot check
 - Live signup confirmed six-character minimum. Deployed account-auth v2 also checks six. Registration form bounds aligned in 530377fcd4af5e238f9c621f179aaec6bbb29f6f.
 - Two legacy Auth accounts lack profiles. The user's account must be matched by its registration username or recognized legacy account in the private admin recovery view before any recovery.
+
+## December 4 — release follow-up
+Release verification checked main 460b208. Existing live browser QA run 47202229890 passed and skips real student navigation because student test secrets are absent. Android debug APK run 47198575314 passed, including artifact upload. Both jobs were requested to rerun. Physical device verification remains open.
