@@ -25,6 +25,7 @@ jobs:
       - name: Verify JS syntax
         run: |
           node --check app.js
+          node --check hub.js
           node --check qa/browser-smoke.mjs
           node --check qa/mock-dashboard.mjs
           node --check qa/mock-interactions.mjs
