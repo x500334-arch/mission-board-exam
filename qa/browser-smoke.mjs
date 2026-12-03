@@ -68,7 +68,7 @@ await check('login accepts typed credentials and signup hides length hint', asyn
     const signupPassword=page.locator('#signup input[name=password]');
     const confirmPassword=page.locator('#signup input[name=confirm_password]');
     assert(await signupPassword.getAttribute('minlength') === '6', 'signup should not require 12 characters');
-    assert(await page.locator('script[src*="app.js?v=20261204-password-fix"]').count() === 1, 'fresh signup script version missing');
+    assert(await page.locator('script[src*="app.js?v=20261204-pending-recovery"]').count() === 1, 'fresh signup script version missing');
     assert(await confirmPassword.getAttribute('minlength') === '6', 'password confirmation should not require 12 characters');
     await signupPassword.fill('ninechars');
     await confirmPassword.fill('ninechars');
@@ -115,6 +115,20 @@ async function readonlyRole(role, email, password, expected) {
         assert(text.trim().length > 0, 'empty section ' + section);
         const error = await page.locator('#msg').textContent();
         assert(!error?.trim(), 'section error ' + section + ': ' + error);
+      }
+      if(role==='admin'){
+        const menu=page.locator('#menu-toggle');
+        if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
+        await page.locator('#nav button[data-section="Students"]').click();
+        const trigger=page.locator('#orphan-refresh');
+        assert(await trigger.isVisible(),'Missing orphan account recovery control');
+        await trigger.click();
+        await page.waitForFunction(()=>!document.querySelector('#orphan-refresh')?.disabled,{timeout:12000});
+        const error=await page.locator('#msg').innerText();
+        assert(!error.trim(),'orphan admin lookup error: '+error);
+        const count=await page.locator('form[data-orphan-id]').count();
+        assert(count>=2,'Expected orphan auth accounts to be visible to authorized admin');
+        console.log('PASS: real admin can list '+count+' Auth accounts missing profiles without modifying data');
       }
       // Do not persist authenticated dashboard screenshots: they may contain private student data.
     } finally { await context.close(); }
