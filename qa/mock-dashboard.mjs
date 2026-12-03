@@ -49,7 +49,7 @@ for(const role of ['admin','student']) {
     await page.locator('#nav button[data-section="'+section+'"]').click();
     await page.waitForTimeout(120);
     const heading=await page.locator('#content h2').first().innerText({timeout:3000});
-    const wanted=section==='Dashboard'?'Welcome back':section==='Exams'?'Scheduled Tests':section==='Progress'?'Study progress':section;
+    const wanted=section==='Dashboard'?'Welcome back':section==='Students'?'Student approvals':section==='Exams'?'Scheduled Tests':section==='Progress'?'Study progress':section;
     if(!heading.includes(wanted))throw new Error(section+' rendered '+heading);
     const message=await page.locator('#msg').innerText();
     if(message.trim())throw new Error(section+' error: '+message);
