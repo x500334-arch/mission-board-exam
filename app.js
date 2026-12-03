@@ -35,12 +35,12 @@ function login(){
  if(!ready){msg('Setup required: project configuration unavailable.');app.querySelectorAll('form button').forEach(b=>b.disabled=true)}
 }
 async function boot(){if(!db)return login();const session=check(await db.auth.getSession()).session;if(!session)return login();const u=check(await db.auth.getUser()).user;if(!u)return login();profile=check(await db.from('profiles').select('*').eq('id',u.id).maybeSingle());if(!profile){app.innerHTML=`<section><h2>Student profile</h2><form id="profile"><label>Name<input name="name" required></label><label>Board<select name="board">${options(['CBSE','HBSE'])}</select></label><label>Medium<select name="medium">${options(['Hindi','English','Bilingual'])}</select></label><button>Request approval</button><button type="button" id="profilelogout">Logout</button></form><p id="msg"></p></section>`;document.querySelector("#profilelogout").onclick=run(async()=>{check(await db.auth.signOut());login()});document.querySelector('#profile').onsubmit=run(async e=>{check(await db.from('profiles').insert({id:u.id,...Object.fromEntries(new FormData(e.target))}));await boot()});return}if(!profile.approved){app.innerHTML='<div class="pending-wrap"><section class="pending-panel"><div class="pending-icon">⏳</div><span class="eyebrow">ACCOUNT REVIEW</span><h2>Waiting for admin approval</h2><p>Your registration is complete. The administrator needs to approve your account before you can open the student dashboard.</p><div class="button-row"><button id="refresh">Check approval</button><button class="button-quiet" id="out">Sign out</button></div><p id="msg" role="status"></p></section></div>';document.querySelector('#refresh').onclick=run(boot);document.querySelector('#out').onclick=run(async()=>{await db.auth.signOut();login()});return}subjects=check(await db.from('subjects').select('*').order('name'));await dashboard()}
-const navLabels={"Dashboard":"Overview","Students":"Students","Subjects":"Subjects","Add resource":"Add Resource","Lecture":"Lectures","Notes":"Notes","Question Bank":"Question Bank","Board Paper":"Board Papers","Study Plan":"Study Plan","Announcement":"Announcements","Homework":"Homework","Class":"Classes","Progress":"Progress","Exams":"Exams","Results":"Results","Doubts":"Doubts"};
-const navGlyphs={"Dashboard":"▦","Students":"♙","Subjects":"◈","Add resource":"＋","Lecture":"▶","Notes":"▤","Question Bank":"☷","Board Paper":"▣","Study Plan":"▥","Announcement":"◎","Homework":"✎","Class":"▦","Progress":"◉","Exams":"◷","Results":"▥","Doubts":"?"};
+const navLabels={"Mission Hub":"Mission Hub","Dashboard":"Overview","Students":"Students","Subjects":"Subjects","Add resource":"Add Resource","Lecture":"Lectures","Notes":"Notes","Question Bank":"Question Bank","Board Paper":"Board Papers","Study Plan":"Study Plan","Announcement":"Announcements","Homework":"Homework","Class":"Classes","Progress":"Progress","Exams":"Exams","Results":"Results","Doubts":"Doubts"};
+const navGlyphs={"Mission Hub":"◈","Dashboard":"▦","Students":"♙","Subjects":"◈","Add resource":"＋","Lecture":"▶","Notes":"▤","Question Bank":"☷","Board Paper":"▣","Study Plan":"▥","Announcement":"◎","Homework":"✎","Class":"▦","Progress":"◉","Exams":"◷","Results":"▥","Doubts":"?"};
 const navOrder=admin=>['Dashboard',...(admin?['Students','Subjects','Add resource']:[]),...kinds,...(admin?[]:['Progress']),'Exams','Results','Doubts'];
 async function dashboard(){
  const admin=profile.role==='admin';
- app.innerHTML=`<div class="workspace" id="workspace"><aside class="sidebar"><div class="sidebar-brand"><span class="brand-icon">M</span><span><strong>Mission Board</strong><small>EXAM PLATFORM</small></span></div><div class="sidebar-caption">WORKSPACE</div><nav id="nav" aria-label="Main navigation"></nav><div class="sidebar-bottom"><div class="mini-avatar">${esc((profile.name||'S').charAt(0).toUpperCase())}</div><div class="account-brief"><b>${esc(profile.name)}</b><small>${admin?'Administrator':esc(profile.board)+' · Student'}</small><small>@${esc(profile.username||'legacy-account')}</small></div></div></aside><div class="dashboard-area"><div class="dashboard-topbar"><div class="topbar-left"><button id="menu-toggle" class="icon-button menu-button" aria-label="Open menu">☰</button><div><span class="eyebrow">MISSION BOARD EXAM</span><h2 id="page-label">Dashboard</h2></div></div><div class="topbar-right"><span class="role-pill">${admin?'ADMIN':'STUDENT'}</span><button id="out" class="button-quiet">Sign out</button></div></div><div class="dashboard-body"><div id="content"></div><p id="msg" role="status"></p></div></div><div class="sidebar-overlay" id="sidebar-overlay"></div></div>`;
+ app.innerHTML=`<div class="workspace" id="workspace"><aside class="sidebar"><div class="sidebar-brand"><span class="brand-icon">M</span><span><strong>Mission Board</strong><small>EXAM PLATFORM</small></span></div><div class="sidebar-caption">WORKSPACE</div><nav id="nav" aria-label="Main navigation"></nav><div class="sidebar-bottom"><div class="mini-avatar">${esc((profile.name||'S').charAt(0).toUpperCase())}</div><div class="account-brief"><b>${esc(profile.name)}</b><small>${admin?'Administrator':esc(profile.board)+' · Student'}</small><small>@${esc(profile.username||'legacy-account')}</small></div></div></aside><div class="dashboard-area"><div class="dashboard-topbar"><div class="topbar-left"><button id="menu-toggle" class="icon-button menu-button" aria-label="Open menu">☰</button><div><span class="eyebrow">MISSION BOARD EXAM</span><h2 id="page-label">Dashboard</h2></div></div><div class="topbar-right"><span class="role-pill">${admin?'ADMIN':'STUDENT'}</span><button id="out" class="button-quiet">Sign out</button></div></div><div class="dashboard-body"><div id="content"></div><p id="msg" role="status"></p></div></div><div class="sidebar-overlay" id="sidebar-overlay"></div><nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile app navigation"></nav></div>`;
  document.querySelector('#out').onclick=run(async()=>{check(await db.auth.signOut());login()});
  const workspace=document.querySelector('#workspace');
  const menu=document.querySelector('#menu-toggle');
@@ -56,8 +56,43 @@ async function dashboard(){
  workspace.addEventListener('keydown',event=>{
    if(event.key==='Escape'&&workspace.classList.contains('nav-open')){setMenu(false);menu.focus()}
  });
+ const bottomNav=document.querySelector('#mobile-bottom-nav');
+ const appTabs=admin?[
+  ['Dashboard','▦','Home'],['Students','♙','Students'],['Exams','◷','Exams'],['Results','▥','Results'],['More','☷','More']
+ ]:[
+  ['Dashboard','▦','Home'],['Mission Hub','◈','Study'],['Exams','◷','Tests'],['Progress','◉','Progress'],['More','☷','More']
+ ];
+ for(const [section,glyph,label] of appTabs){
+  const b=document.createElement('button');
+  b.type='button';b.dataset.appSection=section;b.className='bottom-nav-link';
+  b.setAttribute('aria-label',label);b.setAttribute('aria-current',section==='Dashboard'?'page':'false');
+  b.innerHTML='<span class="bottom-nav-icon" aria-hidden="true">'+glyph+'</span><span>'+label+'</span>';
+  b.onclick=()=>{
+   if(section==='More'){setMenu(true);return;}
+   if(section==='Mission Hub'){run(async()=>await navigate('Mission Hub'))();return;}
+   document.querySelector('#nav button[data-section="'+section+'"]')?.click();
+  };
+  bottomNav.append(b);
+ }
+ function updateAppTabs(section){
+  bottomNav.querySelectorAll('button').forEach(b=>{
+   const active=b.dataset.appSection===section;
+   b.classList.toggle('active',active);
+   if(active)b.setAttribute('aria-current','page');
+   else b.removeAttribute('aria-current');
+  });
+ }
+ async function navigate(section){
+  setMenu(false);
+  msg('');
+  await page(section);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.section===section));
+  document.querySelector('#page-label').textContent=section==='Mission Hub'?'Mission Hub':navLabels[section]||section;
+  updateAppTabs(section);
+ }
+ window.__mbeNavigate=(section)=>navigate(section);
  const nav=document.querySelector('#nav');
- for(const k of navOrder(admin)){const b=document.createElement('button');b.className='nav-link';b.dataset.section=k;b.innerHTML='<span aria-hidden="true" class="nav-symbol">'+esc(navGlyphs[k]||'◇')+'</span><span>'+esc(navLabels[k]||k)+'</span>';b.onclick=run(async()=>{setMenu(false);await page(k);nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#page-label').textContent=navLabels[k]||k});nav.append(b)}
+ for(const k of navOrder(admin)){const b=document.createElement('button');b.className='nav-link';b.dataset.section=k;b.innerHTML='<span aria-hidden="true" class="nav-symbol">'+esc(navGlyphs[k]||'◇')+'</span><span>'+esc(navLabels[k]||k)+'</span>';b.onclick=run(async()=>await navigate(k));nav.append(b)}
  nav.querySelector('[data-section="Dashboard"]').click();
 }
 async function overview(el,admin){
@@ -74,8 +109,8 @@ async function overview(el,admin){
   ['Homework submitted',values[2].length,'03'],
   ['Published results',values[3].filter(x=>x.published).length,'04']
  ];
- el.innerHTML=`<div class="welcome-banner"><div><span class="eyebrow">YOUR LEARNING WORKSPACE</span><h2>Welcome back, ${esc(profile.name)} <span class="wave">✦</span></h2><p>${admin?'Manage student requests, exams and resources from one place.':'Your next chapter starts here. Stay consistent and keep moving forward.'}</p></div><div class="banner-art" aria-hidden="true"><span>10</span><small>CBSE · HBSE</small></div></div><div class="section-heading"><div><h2>At a glance</h2><p class="muted">Your workspace summary</p></div></div><div class="stat-grid">${cards.map(([name,value,n])=>'<article class="stat-card"><span class="stat-icon">'+n+'</span><p>'+esc(name)+'</p><strong>'+value+'</strong></article>').join('')}</div><div class="section-heading"><div><h2>Quick actions</h2><p class="muted">Pick up where you left off</p></div></div><div class="quick-grid">${(admin?['Students','Exams','Results','Add resource']:['Lecture','Exams','Homework','Progress']).map((name,i)=>'<button class="quick-action" data-go="'+esc(name)+'"><span class="quick-icon">'+esc(navGlyphs[name])+'</span><strong>'+esc(navLabels[name])+'</strong><small>'+['Open workspace','Manage your tasks','Review and track','Explore resources'][i]+'</small><span class="quick-arrow">↗</span></button>').join('')}</div>`;
- el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>document.querySelector('#nav [data-section="'+b.dataset.go+'"]').click());
+ el.innerHTML=`<div class="welcome-banner"><div><span class="eyebrow">YOUR LEARNING WORKSPACE</span><h2>Welcome back, ${esc(profile.name)} <span class="wave">✦</span></h2><p>${admin?'Manage student requests, exams and resources from one place.':'Your next chapter starts here. Stay consistent and keep moving forward.'}</p></div><div class="banner-art" aria-hidden="true"><span>10</span><small>CBSE · HBSE</small></div></div><div class="section-heading"><div><h2>At a glance</h2><p class="muted">Your workspace summary</p></div></div><div class="stat-grid">${cards.map(([name,value,n])=>'<article class="stat-card"><span class="stat-icon">'+n+'</span><p>'+esc(name)+'</p><strong>'+value+'</strong></article>').join('')}</div><div class="section-heading"><div><h2>Quick actions</h2><p class="muted">Pick up where you left off</p></div></div><div class="quick-grid">${(admin?['Students','Exams','Results','Add resource']:['Mission Hub','Exams','Homework','Progress']).map((name,i)=>'<button class="quick-action" data-go="'+esc(name)+'"><span class="quick-icon">'+esc(navGlyphs[name])+'</span><strong>'+esc(navLabels[name])+'</strong><small>'+['Open workspace','Manage your tasks','Review and track','Explore resources'][i]+'</small><span class="quick-arrow">↗</span></button>').join('')}</div>`;
+ el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>window.__mbeNavigate(b.dataset.go));
 }
 async function homework(el,admin,resources){
  const rows=check(await db.from('homework_submissions').select('*'));
@@ -110,7 +145,7 @@ async function homework(el,admin,resources){
   await page('Homework');
  }));
 }
-async function page(k){const el=document.querySelector('#content');const admin=profile.role==='admin';if(k==='Dashboard')return overview(el,admin);if(k==='Progress'&&!admin)return progress(el);if(['Exams','Results','Doubts'].includes(k))return extra(k,el,admin);if(k==='Students'){
+async function page(k){const el=document.querySelector('#content');const admin=profile.role==='admin';if(k==='Mission Hub'&&!admin)return window.MBEHub(el,{db,check,esc,subjects,go:section=>window.__mbeNavigate(section),run});if(k==='Dashboard')return overview(el,admin);if(k==='Progress'&&!admin)return progress(el);if(['Exams','Results','Doubts'].includes(k))return extra(k,el,admin);if(k==='Students'){
  const rows=check(await db.from('profiles').select('*').eq('role','student').order('name'));
  const pending=rows.filter(row=>!row.approved).length;
  el.innerHTML=`<div class="section-heading"><div><h2>Student approvals</h2><p class="muted">${pending} awaiting approval or reinstatement</p></div></div>
