@@ -146,17 +146,17 @@ async function homework(el,admin,resources){
  }));
 }
 async function page(k){const el=document.querySelector('#content');const admin=profile.role==='admin';if(k==='Mission Hub'&&!admin)return window.MBEHub(el,{db,check,esc,subjects,go:section=>window.__mbeNavigate(section),run});if(k==='Dashboard')return overview(el,admin);if(k==='Progress'&&!admin)return progress(el);if(['Exams','Results','Doubts'].includes(k))return extra(k,el,admin);if(k==='Students'){
- const rows=check(await db.from('profiles').select('*').eq('role','student').order('name'));
+ let rows=check(await db.from('profiles').select('*').eq('role','student').order('name'));
  const pending=rows.filter(row=>!row.approved).length;
- el.innerHTML=`<div class="section-heading"><div><h2>Student approvals</h2><p class="muted">${pending} awaiting approval or reinstatement</p></div></div>
+ el.innerHTML=`<div class="section-heading"><div><h2>Student approvals</h2><p class="muted">${pending} awaiting approval or reinstatement</p></div><button type="button" id="student-refresh" class="button-quiet">↻ Refresh list</button></div>
  <section class="form-grid"><label>Find a student<input type="search" id="student-search" placeholder="Name or username"></label>
- <label>Access status<select id="student-status"><option value="">All students</option><option value="approved">Approved</option><option value="waiting">Awaiting approval or reinstatement</option></select></label></section>
- <div class="student-list"></div>`;
- const search=el.querySelector('#student-search'),status=el.querySelector('#student-status'),list=el.querySelector('.student-list');
+ <label>Access status<select id="student-status"><option value="waiting">Pending approval</option><option value="">All students</option><option value="approved">Approved</option></select></label></section>
+ <p class="muted caption" id="student-list-hint">Only successfully registered students appear here. New accounts require admin approval.</p><div class="student-list"></div>`;
+ const search=el.querySelector('#student-search'),status=el.querySelector('#student-status'),list=el.querySelector('.student-list'),refreshButton=el.querySelector('#student-refresh');
  const render=()=>{
    const query=search.value.trim().toLowerCase();
    const visible=rows.filter(row=>[row.name,row.username].some(value=>String(value??'').toLowerCase().includes(query))&&(!status.value||status.value===(row.approved?'approved':'waiting')));
-   list.innerHTML=visible.map(row=>`<article class="student-row"><div class="mini-avatar">${esc((row.name||'?').charAt(0))}</div><div class="student-meta"><strong>${esc(row.name)}</strong><small>@${esc(row.username||'legacy')} · ${esc(row.board)} · ${esc(row.medium||'')}</small></div><span class="status-chip ${row.approved?'approved':'waiting'}">${row.approved?'Approved':'Access pending'}</span><button data-id="${esc(row.id)}" data-approved="${!row.approved}" class="${row.approved?'button-quiet':'approve-btn'}">${row.approved?'Suspend':'Approve'}</button></article>`).join('')||'<p class="muted" role="status">No students match these filters.</p>';
+   list.innerHTML=visible.map(row=>`<article class="student-row"><div class="mini-avatar">${esc((row.name||'?').charAt(0))}</div><div class="student-meta"><strong>${esc(row.name)}</strong><small>@${esc(row.username||'legacy')} · ${esc(row.board)} · ${esc(row.medium||'')}</small></div><span class="status-chip ${row.approved?'approved':'waiting'}">${row.approved?'Approved':'Access pending'}</span><button data-id="${esc(row.id)}" data-approved="${!row.approved}" class="${row.approved?'button-quiet':'approve-btn'}">${row.approved?'Suspend':'Approve'}</button></article>`).join('')||'<p class="muted" role="status">No students in this view. Confirm the signup success message, then refresh the list.</p>';
    list.querySelectorAll('button').forEach(button=>button.onclick=run(async()=>{
      const approved=button.dataset.approved==='true';
      button.disabled=true;
@@ -170,6 +170,16 @@ async function page(k){const el=document.querySelector('#content');const admin=p
  };
  search.oninput=render;
  status.onchange=render;
+ refreshButton.onclick=run(async()=>{
+   refreshButton.disabled=true;
+   refreshButton.textContent='Refreshing…';
+   try{
+     rows=check(await db.from('profiles').select('*').eq('role','student').order('name'));
+     el.querySelector('.section-heading p').textContent=rows.filter(row=>!row.approved).length+' awaiting approval or reinstatement';
+     el.querySelector('#student-list-hint').textContent='List updated. Only successfully registered accounts appear here.';
+     render();
+   }finally{refreshButton.disabled=false;refreshButton.textContent='↻ Refresh list'}
+ });
  render();
  return
 }if(k==='Subjects'){el.innerHTML=`<section><h2>Subjects</h2>${subjects.map(s=>`<p>${esc(s.name)}</p>`).join('')}<form><input name="name" required placeholder="New subject"><button>Add</button></form></section>`;el.querySelector('form').onsubmit=run(async e=>{check(await db.from('subjects').insert(Object.fromEntries(new FormData(e.target))));subjects=check(await db.from('subjects').select('*'));await page(k)});return}if(k==='Add resource'){el.innerHTML=`<section><h2>Add resource</h2><form><label>Title<input name="title" required></label><label>Subject<select name="subject_id">${subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><label>Category<select name="kind">${options(kinds)}</select></label><label>Chapter<input name="chapter" required></label><label>Board<select name="board">${options(['Both','CBSE','HBSE'])}</select></label><label>Medium<select name="medium">${options(['Hindi','English','Bilingual'])}</select></label><label>HTTPS link<input name="url" type="url"></label><label>Text<textarea name="body"></textarea></label><button>Save draft</button></form></section>`;el.querySelector('form').onsubmit=run(async e=>{const f=Object.fromEntries(new FormData(e.target));if(f.url&&!f.url.startsWith('https://'))throw Error('Use an HTTPS link');check(await db.from('resources').insert(f));await page(f.kind)});return}const rows=check(await db.from('resources').select('*').eq('kind',k).order('id'));el.innerHTML=`<h2>${esc(k)}</h2><div class="grid">${rows.map(r=>`<article><small>${esc(subjects.find(s=>s.id===r.subject_id)?.name)} · ${esc(r.chapter)} · ${esc(r.medium)}</small><h3>${esc(r.title)}</h3><p>${esc(r.body)}</p>${r.url?.startsWith('https://')?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Open resource</a>`:''}${admin?`<p><button data-id="${r.id}" data-pub="${!r.published}">${r.published?'Unpublish':'Publish'}</button></p>`:''}</article>`).join('')||'<p>No resources yet.</p>'}</div>`;el.querySelectorAll('button').forEach(b=>b.onclick=run(async()=>{check(await db.from('resources').update({published:b.dataset.pub==='true'}).eq('id',b.dataset.id));await page(k)}));if(k==='Homework')await homework(el,admin,rows)}
