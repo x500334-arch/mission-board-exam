@@ -56,6 +56,26 @@ for(const role of ['admin','student']) {
     const dimensions=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     if(dimensions.scroll>dimensions.client+2)throw new Error(section+' horizontal overflow '+JSON.stringify(dimensions));
   }
+  if(role==='student'){
+    const bottom=page.locator('#mobile-bottom-nav');
+    if(!await bottom.isVisible())throw new Error('S100-like mobile bottom navigation missing');
+    if(await bottom.locator('button').count()!==5)throw new Error('Expected 5 mobile app tabs');
+    await bottom.locator('[data-app-section="Mission Hub"]').click();
+    await page.locator('#hub-search').waitFor({timeout:10000});
+    if(!(await page.locator('#content h2').first().innerText()).includes('board exam comeback'))throw new Error('Mission Hub title not loaded');
+    await page.locator('#hub-search').fill('Trigonometry');
+    await page.locator('[data-kind="Notes"]').click();
+    if(await page.locator('[data-kind="Notes"]').getAttribute('aria-pressed')!=='true')throw new Error('Mission Hub category filter failed');
+    await page.locator('#hub-timer-toggle').click();
+    if(!(await page.locator('#hub-timer-toggle').innerText()).includes('Pause'))throw new Error('Focus timer failed to start');
+    await page.locator('#hub-timer-reset').click();
+    if((await page.locator('#hub-clock').innerText()).trim()!=='25:00')throw new Error('Focus timer did not reset');
+    await bottom.locator('[data-app-section="Exams"]').click();
+    if(!(await page.locator('#content h2').first().innerText()).includes('Scheduled Tests'))throw new Error('Bottom Exams navigation failed');
+    await bottom.locator('[data-app-section="More"]').click();
+    if(await page.locator('#menu-toggle').getAttribute('aria-expanded')!=='true')throw new Error('More menu did not open');
+    console.log('PASS: S100-inspired bottom tabs, mission hub filters, focus timer and More menu on real mobile UI (mock data)');
+  }
   await page.screenshot({path:'qa-artifacts/'+role+'-mock-mobile.png',fullPage:true});
   console.log('PASS: '+role+' mock-role frontend navigation '+expected.length+'/'+expected.length+' on 390px mobile');
  }catch(error){failures.push(role+': '+error.message);console.error('FAIL: '+role,error.message);}
