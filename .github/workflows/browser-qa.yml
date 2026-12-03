@@ -39,7 +39,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Browser tests against deployed GitHub Pages
         env:
           QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
