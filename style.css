@@ -46,3 +46,56 @@ details{border:1px solid var(--line);padding:12px;border-radius:12px}summary{cur
  .portal-art{min-height:100px}
  .auth-card .primary-action{width:100%}
 }
+
+
+/* S100 Mission 2027 inspired app-style mobile dashboard. Data and roles remain MBE. */
+.mobile-bottom-nav{display:none}
+.hub-top{padding:30px;border-radius:22px;background:linear-gradient(120deg,#112e83,#2456d1 72%,#4285fb);color:#fff;box-shadow:0 17px 35px rgba(25,65,173,.18)}
+.hub-top .eyebrow{color:#bdd5ff}
+.hub-top h2{font-size:clamp(22px,3vw,32px);margin:10px 0}
+.hub-top p{color:#e3edff;margin:0 0 24px}
+.hub-progress-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:0 0 10px}
+.hub-progress-track{width:100%;height:9px;border-radius:100px;background:#ffffff50;overflow:hidden}
+.hub-progress-track span{display:block;height:100%;background:#bbddff;border-radius:100px;transition:width .3s}
+.hub-panel{padding:24px}
+.hub-section-title{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:0 0 15px}
+.hub-section-title h3{margin:0;font-size:19px}
+.hub-section-title span{font-size:11px;font-weight:700;color:var(--muted)}
+.hub-filter{max-width:260px}
+.hub-chips{display:flex;flex-wrap:nowrap;gap:9px;overflow-x:auto;padding:3px 0 13px;scrollbar-width:thin}
+.hub-chip{white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;padding:9px 14px;border-radius:24px;flex-shrink:0}
+.hub-chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hub-list{display:grid;gap:10px}
+.hub-resource{margin:0!important;display:flex;align-items:center;gap:14px;justify-content:space-between;box-shadow:none!important;padding:16px!important}
+.hub-resource>div{min-width:0}
+.hub-resource h4{font-size:14px;margin:6px 0 4px}
+.hub-resource p{color:var(--muted);font-size:12px;margin:0}
+.hub-resource-tag{display:inline-block;color:var(--blue);background:var(--soft);border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}
+.hub-resource button{font-size:11px;flex-shrink:0}
+.hub-empty{color:var(--muted);padding:22px 8px}
+.hub-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hub-shortcuts button{display:flex;flex-direction:column;text-align:left;align-items:flex-start;background:var(--soft);color:var(--text);padding:16px;border-radius:15px;min-width:0}
+.hub-shortcuts button>span{font-size:25px;color:var(--blue)}
+.hub-shortcuts button strong{margin-top:7px;font-size:13px}
+.hub-shortcuts button small{font-size:11px;margin-top:4px}
+.focus-panel{display:flex;align-items:center;justify-content:space-between;gap:25px;flex-wrap:wrap}
+.focus-panel p{max-width:320px}
+.focus-clock{font:800 38px 'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--blue)}
+@media(max-width:850px){
+ .workspace .dashboard-body{padding-bottom:105px}
+ .mobile-bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;bottom:env(safe-area-inset-bottom,0px);min-height:65px;padding:7px 8px 6px;background:var(--card);border-top:1px solid var(--line);z-index:5;box-shadow:0 -6px 23px rgba(15,42,102,.08);gap:3px;align-items:stretch;justify-content:space-around}
+ .bottom-nav-link{background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:3px;padding:5px 2px;border-radius:10px;min-width:0;font-size:10px;font-weight:800;line-height:1.1}
+ .bottom-nav-link:hover,.bottom-nav-link.active{background:var(--soft);color:var(--blue);transform:none}
+ .bottom-nav-icon{font-size:22px;line-height:1.1}
+ .workspace.nav-open .sidebar{z-index:9}
+ .workspace.nav-open .sidebar-overlay{z-index:8}
+ .hub-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hub-panel{padding:17px}
+}
+@media(max-width:390px){
+ .bottom-nav-link{font-size:9px}
+ .bottom-nav-icon{font-size:20px}
+ .hub-top{padding:24px 19px}
+ .hub-resource{align-items:flex-start;flex-direction:column}
+ .hub-resource button{align-self:flex-end}
+}
