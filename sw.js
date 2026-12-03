@@ -1,7 +1,7 @@
-const CACHE_NAME = 'mbe-app-shell-v1';
+const CACHE_NAME = 'mbe-app-shell-v2';
 const BASE = self.registration.scope;
 const OFFLINE = new URL('offline.html', BASE).href;
-const SHELL = ['index.html','style.css','app.js','config.js','pwa.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','offline.html'].map(path => new URL(path, BASE).href);
+const SHELL = ['index.html','style.css','app.js','config.js','pwa.js','hub.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','offline.html'].map(path => new URL(path, BASE).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
